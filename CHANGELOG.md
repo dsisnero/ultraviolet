@@ -20,7 +20,7 @@ adopts that version number and follows upstream's releases from then on
 a mismatch lets `shard.lock` record a version that no tag provides, which
 breaks dependents on their next update.
 
-## [Unreleased]
+## [1.1.12] - 2026-11-28
 
 Vendored upstream: `8ecbcf0`. Scope: one scanner type-test fix.
 

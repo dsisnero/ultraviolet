@@ -18,10 +18,9 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
   `v1.1.7` made style colours keep their kind. **`src/` now carries no
   non-upstream TODO**; every remaining one is open upstream too.
 - **Next up** (priority order), details below under *Closed* sections:
-  1. **Release:** `CHANGELOG.md` has an `[Unreleased]` section for the DA1/DA2
-     scanner fix; cut `v1.1.12` (bump `shard.yml`, rename the section, tag),
-     then `make update_dependents`. `bubbletea.cr` can then drop its
-     `read_until_da1` raw-byte workaround in `src/tea/tty.cr` and drain the
+  1. **Release follow-through:** `v1.1.12` carries the DA1/DA2 scanner fix; once
+     `make update_dependents` has moved the siblings, `bubbletea.cr` can drop
+     its `read_until_da1` raw-byte workaround in `src/tea/tty.cr` and drain the
      reply from `StreamEvents` like Go's `drainQueryReplies`.
   2. **Optional:** re-run `./scripts/verify_parity_adversarial.sh .
      vendor/ultraviolet` (last run 2026-11-24, with `ansi` `4b19c7b`: 819 APIs /
@@ -43,8 +42,10 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
   `shards` resolves. Policy: patch bumps on the `1.1` line (`1.1.2`, `1.1.3`, …)
   until upstream cuts a tag at `1.2` or above, then follow upstream's numbers.
   See the Versioning section in `CHANGELOG.md`.
-- **Release state:** `v1.1.11` tagged at `1302012` and pushed; `shard.yml` matches
-  it, all five siblings moved to `1.1.11` with `make update_dependents`, and a
+- **Release state:** `v1.1.12` tagged and pushed; `shard.yml` matches it. It
+  carries the DA1/DA2 scanner fix, which is what lets `bubbletea.cr` drop its
+  `read_until_da1` raw-byte workaround. `v1.1.11` was tagged at `1302012`; all five
+  siblings moved to `1.1.11` with `make update_dependents`, and a
   fresh consumer resolves `1.1.11` (with the `ansi` commit it was tested
   against) and reports `KeyBackspace == 127`, the corrected modifier codes, and
   `string_width_wc("स्ते") == 2`. `v1.1.10` (style pens via parser params) was
