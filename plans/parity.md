@@ -6,9 +6,11 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
 
 ## Where we are
 
-- **Active plan:** none open. Features closed in this stretch: the decoder golden
-  now covers keys and protocol families and six decode divergences are fixed
-  (below), input decoding is Go-faithful and linear, bracketed paste is amortised and no longer
+- **Active plan:** none open. Features closed in this stretch: a Device
+  Attributes reply now survives the scanner instead of raising `TypeCastError`
+  (below); the decoder golden now covers keys and protocol families and six
+  decode divergences are fixed (below), input decoding is Go-faithful and linear,
+  bracketed paste is amortised and no longer
   truncates, and the two verification TODOs in `event_scanner.cr` are settled —
   win32 input decoding goes through the shared ANSI parser and grapheme release
   encoding leads with the buffer's first rune, both matching a Go oracle;
@@ -16,15 +18,20 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
   `v1.1.7` made style colours keep their kind. **`src/` now carries no
   non-upstream TODO**; every remaining one is open upstream too.
 - **Next up** (priority order), details below under *Closed* sections:
-  1. **Optional:** re-run `./scripts/verify_parity_adversarial.sh .
+  1. **Release:** `CHANGELOG.md` has an `[Unreleased]` section for the DA1/DA2
+     scanner fix; cut `v1.1.12` (bump `shard.yml`, rename the section, tag),
+     then `make update_dependents`. `bubbletea.cr` can then drop its
+     `read_until_da1` raw-byte workaround in `src/tea/tty.cr` and drain the
+     reply from `StreamEvents` like Go's `drainQueryReplies`.
+  2. **Optional:** re-run `./scripts/verify_parity_adversarial.sh .
      vendor/ultraviolet` (last run 2026-11-24, with `ansi` `4b19c7b`: 819 APIs /
      196 tests clean, plan complete, 481 specs green, upstream `go test ./...`
      green, tree untouched). Nothing is known to be missing against `8ecbcf0`.
-  2. **Optional:** upstream the Crystal stdlib finding in the paste section
+  3. **Optional:** upstream the Crystal stdlib finding in the paste section
      below (`String.new(bytes, invalid: :skip)` loses a byte per kilobyte on
      1.22.3) to crystal-lang/crystal as an issue with the reproduction. This
      port no longer calls it, so nothing is blocked.
-  3. **Watch upstream.** `git ls-remote
+  4. **Watch upstream.** `git ls-remote
      https://github.com/charmbracelet/ultraviolet refs/heads/main` — still
      `8ecbcf0` as of 2026-11-24 (seventh check, after `d9728b6` and `ab56604`).
      If it moves, run a refresh: clone, diff `<old>..<new>`, write
@@ -90,6 +97,33 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
 
 > **Synced to:** `8ecbcf0` (vendored snapshot; Crystal behavior tracks it in
 > full).
+
+### Closed: a Device Attributes reply survives the scanner
+
+`PrimaryDeviceAttributesEvent` and `SecondaryDeviceAttributesEvent` are
+`Array(Int32)` in this port (and named `[]int` types in Go), and `EventSingle`
+includes `Array(Int32)` — a DA reply is one event. `EventScanner#scan_events`
+tested `event.is_a?(Array)` before casting to `Array(EventSingle)`, so a DA1 or
+DA2 reply took the batch branch and raised `TypeCastError`; a terminal answering
+a device-attributes probe killed `TerminalReader#stream_events` before it could
+deliver the event. `ModeReportEvent` is a struct, so it was unaffected, which is
+why the gap was easy to miss.
+
+The test is now `event.is_a?(MultiEvent)`, i.e. `Array(EventSingle)`, exactly
+Go's `event.(MultiEvent)` assertion (`terminal_reader.go:374`): `Array(Int32)`
+is not `Array(EventSingle)`, so DA replies fall through as single events, while
+`\e[48;24;80;312;560t` still flattens its size pair and `CSI 1;mod R` its F3 +
+cursor pair. `spec/terminal_reader_stream_spec.cr` pins DA1 (`\e[?62;22c` →
+`[62, 22]`), DA2 (`\e[>1;10;0c` → `[1, 10, 0]`) and a batch arriving right after
+a DA reply.
+
+The decoder golden already carried DA1/DA2 inputs, which is why `decode` was
+known-good and only the scanner path was broken. `bubbletea.cr` works around the
+crash today by matching `CSI ? … c` in raw bytes (`read_until_da1` in
+`src/tea/tty.cr`); that workaround can go once a release carries this fix.
+
+**Verified:** `make format-check`, `make lint` (58 files), `make test`
+(484 examples), `make inventory` (819 items).
 
 ### Closed: decoder golden covers keys and protocol families
 
@@ -703,7 +737,7 @@ refresh, tracked in [commit_8ecbcf0.md](commit_8ecbcf0.md).
 | Winch / SizeNotifier | ~6 APIs | Ported |
 | Screen Context | ~50 APIs | Ported |
 | Encode helpers (uv.go) | ~15 APIs | Ported |
-| **Test coverage** | 196 Go tests | 481 Crystal specs |
+| **Test coverage** | 196 Go tests | 484 Crystal specs |
 | **Source API parity** | 819 Go APIs | 776 ported, 43 intentional divergences |
 | **Test parity** | 196 Go tests | 178 ported, 18 intentional divergences |
 | **Port inventory** | 1015 items | 954 ported, 61 intentional divergences |

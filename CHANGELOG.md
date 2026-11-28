@@ -20,6 +20,25 @@ adopts that version number and follows upstream's releases from then on
 a mismatch lets `shard.lock` record a version that no tag provides, which
 breaks dependents on their next update.
 
+## [Unreleased]
+
+Vendored upstream: `8ecbcf0`. Scope: one scanner type-test fix.
+
+### Fixed
+
+- **A Device Attributes reply no longer crashes the input loop.** The decoder
+  returns `PrimaryDeviceAttributesEvent`/`SecondaryDeviceAttributesEvent` as
+  `Array(Int32)`, which is a valid *single* event (`EventSingle` includes
+  `Array(Int32)`), but `EventScanner#scan_events` treated every `Array` as a
+  batch of events and cast it to `Array(EventSingle)`. Every DA1 (`\e[?62;22c`)
+  or DA2 (`\e[>1;10;0c`) reply therefore raised `TypeCastError` inside
+  `TerminalReader#stream_events` and the event was never delivered — a terminal
+  answering a device-attributes probe killed the stream. The batch test is now
+  `MultiEvent` (`Array(EventSingle)`), matching Go's `event.(MultiEvent)`
+  assertion (`terminal_reader.go:374`), so DA replies pass through unchanged
+  while real batches still flatten. `spec/terminal_reader_stream_spec.cr` covers
+  DA1, DA2, and a batch arriving right after a DA reply.
+
 ## [1.1.11] - 2026-11-25
 
 Vendored upstream: `8ecbcf0`. Scope: the decoder golden and the divergences it

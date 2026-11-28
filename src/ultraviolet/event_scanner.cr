@@ -111,8 +111,13 @@ module Ultraviolet
             if esc && n <= 2 && !expired
               return {total, events}
             end
-            if event.is_a?(Array)
-              event.as(Array(EventSingle)).each { |item| events << item }
+            # Go asserts `event.(MultiEvent)` here (terminal_reader.go:374).
+            # The test must be the batch type itself: a `PrimaryDeviceAttributesEvent`
+            # or `SecondaryDeviceAttributesEvent` is `Array(Int32)`, which is a
+            # *single* event in `EventSingle`, so a bare `is_a?(Array)` matches it
+            # and the cast to `Array(EventSingle)` raises.
+            if event.is_a?(MultiEvent)
+              event.each { |item| events << item }
             else
               events << event
             end

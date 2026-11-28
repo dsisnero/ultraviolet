@@ -247,5 +247,50 @@ module Ultraviolet
         MouseMotionEvent.new(Mouse.new(11, 5, MouseButton::None)),
       ])
     end
+
+    # A DA1 reply is `PrimaryDeviceAttributesEvent` (an `Array(Int32)`), which is
+    # a *single* event in `EventSingle`, not a `MultiEvent` batch. Go's scanner
+    # asserts `event.(MultiEvent)` (terminal_reader.go:374), so the reply is
+    # forwarded unchanged; treating every `Array` as a batch cast `Array(Int32)`
+    # to `Array(EventSingle)` and raised `TypeCastError` here.
+    it "delivers a primary device attributes reply as a single event" do
+      input = "\x1b[?62;22c".to_slice # DA1: VT100 with advanced video
+      reader = TerminalReader.new(IO::Memory.new(input), "dumb")
+      events = collect_events(reader)
+
+      events.size.should eq(1)
+      event = events[0]
+      event.should be_a(PrimaryDeviceAttributesEvent)
+      if event.is_a?(PrimaryDeviceAttributesEvent)
+        event.should eq([62, 22])
+      end
+    end
+
+    it "delivers a secondary device attributes reply as a single event" do
+      input = "\x1b[>1;10;0c".to_slice # DA2: firmware version 10
+      reader = TerminalReader.new(IO::Memory.new(input), "dumb")
+      events = collect_events(reader)
+
+      events.size.should eq(1)
+      event = events[0]
+      event.should be_a(SecondaryDeviceAttributesEvent)
+      if event.is_a?(SecondaryDeviceAttributesEvent)
+        event.should eq([1, 10, 0])
+      end
+    end
+
+    # Narrowing the batch test to `MultiEvent` must not stop a real batch from
+    # being flattened, including when it arrives right after a DA reply.
+    it "still flattens multi-event batches next to a DA reply" do
+      input = ("\x1b[?62;22c" + "\x1b[48;24;80;312;560t" + "a").to_slice
+      reader = TerminalReader.new(IO::Memory.new(input), "dumb")
+      events = collect_events(reader)
+
+      events.size.should eq(4)
+      events[0].should be_a(PrimaryDeviceAttributesEvent)
+      events[1].should eq(WindowSizeEvent.new(80, 24))
+      events[2].should eq(PixelSizeEvent.new(560, 312))
+      events[3].should eq(Key.new(code: 'a'.ord, text: "a"))
+    end
   end
 end
