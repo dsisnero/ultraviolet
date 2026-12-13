@@ -12,7 +12,7 @@ module Ultraviolet
       io << case self
       in .blocks?  then "blocks"
       in .sixel?   then "sixel"
-      in .iterm?   then "iterm"
+      in .i_term?  then "iterm"
       in .kitty?   then "kitty"
       in .unknown? then "unknown"
       end
