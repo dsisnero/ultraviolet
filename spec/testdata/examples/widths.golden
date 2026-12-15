@@ -2,10 +2,10 @@
 the right edges below should form one straight column
 
 ....|....+....|....+....|.
-│hello world[13X[5;26H│ uv=11 ansi=11  ascii[?7l
+│hello world[5;26H│ uv=11 ansi=11  ascii[?7l
 [K│नमस्ते दुनिया              │ uv=10 ansi=7   hindi[?7h[6;48H[?7l
 [K│स्ते क्ष त्र ज्ञ             │ uv=11 ansi=7   hindi conjunct[?7h[7;57H
-│café résumé[13X[8;26H│ uv=11 ansi=11  combining[?7l
+│café résumé[8;26H│ uv=11 ansi=11  combining[?7l
 [K│世界你好                │ uv=8  ansi=8   cjk[?7h[9;46H[?7l
 [K│🌈 🔥 🦄                │ uv=8  ansi=8   emoji[?7h[10;48H[?7l
 [K│👨‍👩‍👧‍👦                │ uv=8  ansi=2   zwj family[?7h[11;53H[?7l

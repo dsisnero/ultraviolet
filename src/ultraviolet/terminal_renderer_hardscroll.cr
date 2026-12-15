@@ -88,6 +88,8 @@ module Ultraviolet
       return false unless curbuf
       scroll_buffer(curbuf, n, top, bot, blank)
       damage(top, bot - top + 1)
+      # Deleting and inserting lines to scroll moves every row below them too.
+      paint_rows(top, max_y + 1)
       scroll_oldhash(n, top, bot)
       true
     end

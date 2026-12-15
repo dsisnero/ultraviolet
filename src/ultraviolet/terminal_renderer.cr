@@ -108,6 +108,7 @@ module Ultraviolet
     @term_h : Int32
     @term_resized : Bool
     @damaged : Array(Bool)
+    @painted : Array(Array({Int32, Int32}))
 
     ASCII_CONTENT = Array(String).new(128) do |i|
       String.build(1) { |io| io << i.to_u8.chr }
@@ -176,6 +177,7 @@ module Ultraviolet
       @term_h = 0
       @term_resized = false
       @damaged = [] of Bool
+      @painted = [] of Array({Int32, Int32})
     end
 
     getter damaged : Array(Bool)
@@ -348,8 +350,9 @@ module Ultraviolet
         @cur.y = 0
       end
 
-      seq = move_cursor_sequence(newbuf, x, y, overwrite)
+      seq, from = move_cursor_sequence(newbuf, x, y, overwrite)
       @buf << seq
+      paint(y, from, x) if from >= 0
       @cur.x = x
       @cur.y = y
     end
@@ -466,6 +469,7 @@ module Ultraviolet
       else
         @buf << ' '
       end
+      paint(@cur.y, @cur.x, @cur.x + cell_width)
 
       @cur.x += cell_width
       if @cur.x >= newbuf.width
@@ -540,6 +544,7 @@ module Ultraviolet
           if has_ech && count > ech.bytesize + cup.bytesize && can_clear_with(cell0)
             update_pen(cell0)
             @buf << ech
+            paint(@cur.y, @cur.x, @cur.x + count)
 
             if count < remaining
               move(newbuf, @cur.x + count, @cur.y)
@@ -558,6 +563,7 @@ module Ultraviolet
             rep_count -= 1
 
             @buf << Ansi.repeat_previous_character(rep_count)
+            paint(@cur.y, @cur.x, @cur.x + rep_count)
             @cur.x += rep_count
             put_cell(newbuf, cell0) if wrap_possible
           else
@@ -604,7 +610,7 @@ module Ultraviolet
           if Ultraviolet.cell_equal?(old_cell, new_cell)
             same += 1
           else
-            if same > finish - start
+            if same > inline
               emit_range(newbuf, new_line, start, j - same - start)
               move(newbuf, j, y)
               start = j
@@ -647,6 +653,7 @@ module Ultraviolet
         count = newbuf.width - @cur.x
         if el0_cost <= count
           @buf << Ansi::EraseLineRight
+          paint(@cur.y, @cur.x, Int32::MAX)
         else
           i = 0
           while i < count
@@ -668,6 +675,8 @@ module Ultraviolet
       else
         @buf << Ansi::SetInsertReplaceMode
       end
+      # Everything right of the cursor moves.
+      paint(@cur.y, @cur.x, Int32::MAX)
 
       i = 0
       remaining = count
@@ -758,6 +767,7 @@ module Ultraviolet
       blank = clear_blank
       update_pen(blank)
       @buf << Ansi::EraseLineRight
+      paint(@cur.y, 0, Int32::MAX)
       @cur.x = 0
 
       width = newbuf.width
@@ -868,10 +878,12 @@ module Ultraviolet
               move(newbuf, 0, y)
               update_pen(blank)
               @buf << Ansi::EraseLineRight
+              paint(@cur.y, 0, Int32::MAX)
             else
               move(newbuf, n_first - 1, y)
               update_pen(blank)
               @buf << Ansi::EraseLineLeft
+              paint(@cur.y, 0, @cur.x + 1)
             end
 
             while first_cell < n_first
@@ -999,6 +1011,8 @@ module Ultraviolet
 
     def delete_cells(count : Int32) : Nil
       @buf << Ansi.delete_character(count)
+      # Everything right of the cursor moves.
+      paint(@cur.y, @cur.x, Int32::MAX)
     end
 
     def clear_to_bottom(blank : Cell?) : Nil
@@ -1008,6 +1022,8 @@ module Ultraviolet
 
       update_pen(blank)
       @buf << Ansi::EraseScreenBelow
+      paint(row, Math.max(col, 0), Int32::MAX)
+      paint_rows(row + 1, Int32::MAX)
       if curbuf = @curbuf
         curbuf.clear_area(Ultraviolet.rect(col, row, curbuf.width - col, 1))
         curbuf.clear_area(Ultraviolet.rect(0, row + 1, curbuf.width, curbuf.height - row - 1))
@@ -1078,6 +1094,7 @@ module Ultraviolet
       update_pen(blank)
       @buf << Ansi::CursorHomePosition
       @buf << Ansi::EraseEntireScreen
+      paint_rows(0, Int32::MAX)
       @cur.x = 0
       @cur.y = 0
       @curbuf.try &.fill(blank)
@@ -1141,8 +1158,66 @@ module Ultraviolet
       render(newbuf)
     end
 
+    # Starts a fresh record of the cells this render changes, sized to the
+    # screen it is about to paint, see [painted]. The rows keep their slices
+    # when the size holds, so a steady stream of frames allocates nothing.
+    private def begin_paint(height : Int32) : Nil
+      if @painted.size != height
+        @painted = Array(Array({Int32, Int32})).new(height) { [] of {Int32, Int32} }
+        return
+      end
+      @painted.each &.clear
+    end
+
+    # Records that this render changed the cells [x0, x1) of row y on screen:
+    # wrote them, erased them, or moved them.
+    private def paint(y : Int32, x0 : Int32, x1 : Int32) : Nil
+      x0 = Math.max(x0, 0)
+      return if y < 0 || y >= @painted.size || x0 >= x1
+
+      # Cells are mostly written left to right, so a write usually extends the
+      # last span of its row.
+      row = @painted[y]
+      if !row.empty?
+        n = row.size - 1
+        if x0 <= row[n][1] && x1 >= row[n][0]
+          row[n] = {Math.min(row[n][0], x0), Math.max(row[n][1], x1)}
+          return
+        end
+      end
+      row << {x0, x1}
+    end
+
+    # Records that this render changed every cell of the rows [y0, y1).
+    private def paint_rows(y0 : Int32, y1 : Int32) : Nil
+      y = Math.max(y0, 0)
+      limit = Math.min(y1, @painted.size)
+      while y < limit
+        @painted[y].clear
+        @painted[y] << {0, Int32::MAX}
+        y += 1
+      end
+    end
+
+    # Reports whether the last [render] changed any cell of area on screen:
+    # wrote it, erased it, or moved it by inserting, deleting, or scrolling.
+    # Whatever else was drawn over a cell the render left alone, such as an
+    # image, is still there.
+    def painted(area : Rectangle) : Bool
+      y = Math.max(area.min.y, 0)
+      limit = Math.min(area.max.y, @painted.size)
+      while y < limit
+        @painted[y].each do |span|
+          return true if span[0] < area.max.x && span[1] > area.min.x
+        end
+        y += 1
+      end
+      false
+    end
+
     # ameba:disable Metrics/CyclomaticComplexity
     def render(newbuf : RenderBuffer) : Nil
+      begin_paint(newbuf.height)
       touched_lines = newbuf.touched_lines
       return if !@clear && !@term_resized && touched_lines == 0
 
@@ -1344,8 +1419,9 @@ module Ultraviolet
       overwrite : Bool,
       use_tabs : Bool,
       use_backspace : Bool,
-    ) : String
+    ) : {String, Int32}
       seq = String::Builder.new
+      from = -1
       overwrite_allowed = overwrite
       overwrite_allowed = false unless newbuf
 
@@ -1445,7 +1521,10 @@ module Ultraviolet
               end
               i += 1
             end
-            xseq = ovw.to_s if ovw.bytesize < xseq.bytesize
+            if ovw.bytesize < xseq.bytesize
+              xseq = ovw.to_s
+              from = fx
+            end
           end
         elsif tx < fx
           n = fx - tx
@@ -1474,16 +1553,17 @@ module Ultraviolet
         seq << xseq
       end
 
-      seq.to_s
+      {seq.to_s, from}
     end
 
     # ameba:enable Metrics/CyclomaticComplexity
 
     # ameba:disable Metrics/CyclomaticComplexity
-    private def move_cursor_sequence(newbuf : RenderBuffer?, x : Int32, y : Int32, overwrite : Bool) : String
+    private def move_cursor_sequence(newbuf : RenderBuffer?, x : Int32, y : Int32, overwrite : Bool) : {String, Int32}
       fx = @cur.x
       fy = @cur.y
       seq = ""
+      from = -1
 
       if (@flags & TerminalFlags::RelativeCursor) == TerminalFlags::None
         width = -1
@@ -1493,7 +1573,7 @@ module Ultraviolet
         width = newbuf.width if newbuf && width == -1
         seq = Ansi.cursor_position(x + 1, y + 1)
         if fx == -1 || fy == -1 || width == -1 || not_local(width, fx, fy, x, y)
-          return seq
+          return {seq, from}
         end
       end
 
@@ -1511,29 +1591,32 @@ module Ultraviolet
         use_tabs = (i & 2) != 0
         use_backspace = (i & 1) != 0
 
-        nseq1 = relative_cursor_move(newbuf, fx, fy, x, y, overwrite, use_tabs, use_backspace)
+        nseq1, from1 = relative_cursor_move(newbuf, fx, fy, x, y, overwrite, use_tabs, use_backspace)
         if (i == 0 && seq.empty?) || nseq1.bytesize < seq.bytesize
           seq = nseq1
+          from = from1
         end
 
-        nseq2 = relative_cursor_move(newbuf, 0, fy, x, y, overwrite, use_tabs, use_backspace)
+        nseq2, from2 = relative_cursor_move(newbuf, 0, fy, x, y, overwrite, use_tabs, use_backspace)
         nseq2 = "\r" + nseq2
         if nseq2.bytesize < seq.bytesize
           seq = nseq2
+          from = from2
         end
 
         if (@flags & TerminalFlags::RelativeCursor) == TerminalFlags::None
-          nseq3 = relative_cursor_move(newbuf, 0, 0, x, y, overwrite, use_tabs, use_backspace)
+          nseq3, from3 = relative_cursor_move(newbuf, 0, 0, x, y, overwrite, use_tabs, use_backspace)
           nseq3 = Ansi::CursorHomePosition + nseq3
           if nseq3.bytesize < seq.bytesize
             seq = nseq3
+            from = from3
           end
         end
 
         i += 1
       end
 
-      seq
+      {seq, from}
     end
 
     # ameba:enable Metrics/CyclomaticComplexity

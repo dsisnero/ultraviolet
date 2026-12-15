@@ -1,14 +1,14 @@
 [?1049h[?25l[?5W[?1049h[?25l[H[2J[?2027$p[H[2JHorizontal Layout Example. Press q to quit
 Each line has 2 constraints, plus Min(0) to fill the remaining space.
 E.g. the second line of the Len/Min box is [Len(2), Min(2), Min(0)]
-Note: constraint labels that don't fit are truncated[8;2HLen | Len     Len | Min     Len | Max     Len | Perc    Len | Ratio
+Note: constraint labels that don't fit are truncated[8;2HLen | Len[5CLen | Min[5CLen | Max[5CLen | Perc    Len | Ratio
  [41m6     [44m6     [m  [41m6     [44m6     [m  [41m6     [44m6     [m  [41m6     [44m75    [m  [41m6     [44m3/4   [m
  123456789012  123456789012  123456789012  123456789012  123456789012
- Min | Len     Min | Min     Min | Max     Min | Perc    Min | Ratio
+ Min | Len[5CMin | Min[5CMin | Max[5CMin | Perc    Min | Ratio
  [41m2    [44m2 [42m.....[m  [41m2   [44m2   [42m....[m  [41m2    [44m2 [42m.....[m  [41m2    [44m25 [42m....[m  [41m2    [44m1/4[42m....[m
  [41m15          [m  [41m15    [44m15    [m  [41m15          [m  [41m15          [m  [41m15          [m
  123456789012  123456789012  123456789012  123456789012  123456789012
- Max | Len     Max | Min     Max | Max     Max | Perc    Max | Ratio
+ Max | Len[5CMax | Min[5CMax | Max[5CMax | Perc    Max | Ratio
  [41m6     [44m6     [m  [41m6     [44m6     [m  [41m6     [44m6     [m  [41m6  [44m75       [m  [41m6  [44m3/4      [m
  123456789012  123456789012  123456789012  123456789012  123456789012
  Perc | Len    Perc | Min    Perc | Max    Perc | Perc   Perc | Ratio
