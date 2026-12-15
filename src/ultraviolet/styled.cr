@@ -172,6 +172,149 @@ module Ultraviolet
     end
   end
 
+  # Reports whether line, one line of a styled string, draws the same on its own
+  # as it does in the whole string, as [StyledString#draw] draws it without
+  # wrapping, with the width method m, provided the lines above it are
+  # independent too. A program that keeps what it drew can then draw again only
+  # the lines that changed.
+  #
+  # A line is independent when it:
+  #
+  #   - is valid UTF-8, since a cut-off rune groups with what follows it;
+  #   - carries no pass-through sequence, which rides on the next cell drawn,
+  #     or with none after it on the last one, either of which may be on
+  #     another line;
+  #   - has no zero-width mark before its first character, which joins the
+  #     last cell drawn on the line above;
+  #   - unless it is the last line, as last says, leaves no style, hyperlink
+  #     or sequence open for the line below.
+  #
+  # It reads line by the rules Draw draws by, so the two change together.
+  def self.independent_line(method : WidthMethod, line : String, last : Bool) : Bool
+    ansi_method = method == GRAPHEME_WIDTH_METHOD ? Ansi::Method::GraphemeWidth : Ansi::Method::WcWidth
+    independent_line(ansi_method, line, last)
+  end
+
+  # Overload for the [Ansi::Method] width selector.
+  # ameba:disable Metrics/CyclomaticComplexity
+  def self.independent_line(method : Ansi::Method, line : String, last : Bool) : Bool
+    return false unless line.valid_encoding?
+
+    return true if plain_line(line, method, last)
+
+    parser = Ansi::Parser.new
+    style = Style.new
+    link = Link.new
+    state = Ansi::ParserTransition::GroundState
+    printed = false
+    while !line.empty?
+      # Printable ASCII opens nothing: it is skipped a run at a time.
+      if state == Ansi::ParserTransition::GroundState
+        byte = line.byte_at(0)
+        if byte >= 0x20 && byte < 0x7f
+          n = 1
+          while n < line.bytesize && line.byte_at(n) >= 0x20 && line.byte_at(n) < 0x7f
+            n += 1
+          end
+          line = line.byte_slice(n)
+          printed = true
+          next
+        end
+      end
+
+      seq, width, n, new_state = decode_line_sequence(method, line, state, parser)
+      if width > 0
+        printed = true
+      elsif Ansi.has_csi_prefix?(seq) && (parser.command & 0xff) == 'm'.ord
+        style = read_style(parser.params_slice, style)
+      elsif Ansi.has_osc_prefix?(seq) && (parser.command & 0xff) == 8
+        link = read_link(parser.data_slice, link)
+      elsif Ansi.has_apc_prefix?(seq) || Ansi.has_dcs_prefix?(seq) ||
+            Ansi.has_sos_prefix?(seq) || Ansi.has_pm_prefix?(seq)
+        return false
+      elsif !printed && !seq.empty? && seq.byte_at(0) >= 0xc0
+        return false
+      end
+      state = new_state
+      line = line.byte_slice(n)
+    end
+    last || (state == Ansi::ParserTransition::GroundState && style.zero? && link.empty?)
+  end
+
+  # ameba:enable Metrics/CyclomaticComplexity
+
+  private def self.decode_line_sequence(
+    method : Ansi::Method,
+    line : String,
+    state : UInt8,
+    parser : Ansi::Parser?,
+  ) : {String, Int32, Int32, UInt8}
+    if method == Ansi::Method::GraphemeWidth
+      Ansi.decode_sequence(line, state, parser)
+    else
+      Ansi.decode_sequence_wc(line, state, parser)
+    end
+  end
+
+  # A quick [independent_line] for the common line: one whose only sequences are
+  # CSI sequences and hyperlinks, whose last style sequence is a reset, whose
+  # last hyperlink, if any, closes one without params, and whose first character
+  # is printed rather than a mark. It reports false for any other line, which is
+  # then read in full.
+  # ameba:disable Metrics/CyclomaticComplexity
+  private def self.plain_line(line : String, method : Ansi::Method, last : Bool) : Bool
+    first = true
+    reset = true
+    link = false
+    while !line.empty?
+      i = line.byte_index(0x1b_u8)
+      if i != 0 && first
+        first = false
+        c = line.byte_at(0)
+        if c < 0x20 || c == 0x7f
+          return false # a mark after a control still joins the line above
+        end
+        _, width, _, _ = decode_line_sequence(method, line, Ansi::ParserTransition::GroundState, nil)
+        return false if width == 0
+      end
+      break unless i
+
+      line = line.byte_slice(i + 1)
+      if line.starts_with?("]8;")
+        # A hyperlink, up to a BEL or an ST.
+        n = 1
+        while n < line.bytesize && line.byte_at(n) >= 0x20
+          n += 1
+        end
+        link = line.byte_slice(0, n) != "]8;;"
+        if n < line.bytesize && line.byte_at(n) == 0x07
+          line = line.byte_slice(n + 1)
+        elsif line.byte_slice(n).starts_with?("\e\\")
+          line = line.byte_slice(n + 2)
+        else
+          return false
+        end
+        next
+      end
+
+      # Parameter and intermediate bytes, then a final byte.
+      return false if line.empty? || line.byte_at(0) != '['.ord
+
+      n = 1
+      while n < line.bytesize && line.byte_at(n) >= 0x20 && line.byte_at(n) < 0x40
+        n += 1
+      end
+      return false if n == line.bytesize || line.byte_at(n) < 0x40 || line.byte_at(n) > 0x7e
+      if line.byte_at(n) == 'm'.ord
+        reset = n == 1 || line.byte_slice(1, n - 1) == "0"
+      end
+      line = line.byte_slice(n + 1)
+    end
+    last || (reset && !link)
+  end
+
+  # ameba:enable Metrics/CyclomaticComplexity
+
   def self.strip_ansi(value : String) : String
     result = String::Builder.new
     i = 0
@@ -212,6 +355,15 @@ module Ultraviolet
     index + 1
   end
 
+  private def self.pass_through?(seq : String) : Bool
+    return false unless Ansi.has_apc_prefix?(seq) || Ansi.has_dcs_prefix?(seq) ||
+                        Ansi.has_sos_prefix?(seq) || Ansi.has_pm_prefix?(seq)
+
+    n = seq.bytesize
+    n >= 2 && seq.byte_at(n - 1) == '\\'.ord && seq.byte_at(n - 2) == 0x1b
+  end
+
+  # ameba:disable Metrics/CyclomaticComplexity
   def self.print_string(
     screen : Screen,
     method : WidthMethod,
@@ -222,49 +374,93 @@ module Ultraviolet
     truncate : Bool,
     tail : String,
   ) : Nil
+    ansi_method = method == GRAPHEME_WIDTH_METHOD ? Ansi::Method::GraphemeWidth : Ansi::Method::WcWidth
+    parser = Ansi::Parser.new
     x = start_x
     y = start_y
     style = Style.new
     link = Link.new
+    state = Ansi::ParserTransition::GroundState
     pending = ""
     last_x = -1
     last_y = -1
 
     tail_cell, tail_width = build_tail_cell(method, truncate, tail, style, link)
 
-    i = 0
-    while i < value.bytesize
-      byte = value.byte_at(i)
-      if byte == 0x1b
-        next_index, style, link, pass = handle_escape_with_passthrough(value, i, style, link)
-        pending += pass unless pass.empty?
-        i = next_index
-        next
+    str = value
+    while !str.empty?
+      seq, width, n, new_state = decode_line_sequence(ansi_method, str, state, parser)
+      # The decoder's ASCII fast path doesn't check for trailing combining
+      # sequences, so re-decode as a full cluster when one starts here.
+      if n == 1 && seq.bytesize == 1 && seq.byte_at(0) > 0x1f && seq.byte_at(0) < 0x7f &&
+         str.bytesize > 1 && str.byte_at(1) >= 0xc0
+        stop = Ansi::Grapheme.cluster_end(str.to_slice, 0)
+        if stop > 1
+          seq = String.new(str.to_slice[0, stop])
+          width = ansi_method.string_width(seq)
+          n = stop
+        end
       end
 
-      if byte == '\n'.ord
+      if width > 0
+        cell_width = method.call(seq)
+        if cell_width <= 0
+          fold_screen_cell(screen, last_x, last_y, seq) if last_x >= 0
+        else
+          content = seq
+          unless pending.empty?
+            content = pending + content
+            pending = ""
+          end
+
+          if !truncate && x + cell_width > bounds.max.x && y + 1 < bounds.max.y
+            x = bounds.min.x
+            y += 1
+          end
+
+          pos = Position.new(x, y)
+          if pos.in?(bounds)
+            if truncate && tail_width > 0 && x + cell_width > bounds.max.x - tail_width
+              cell = tail_cell.clone
+              cell.style = style
+              cell.link = link
+              screen.set_cell(x, y, cell)
+              last_x = x
+              last_y = y
+              x += tail_width
+            else
+              cell = Cell.new(content, cell_width, style, link)
+              screen.set_cell(x, y, cell)
+              last_x = x
+              last_y = y
+              x += cell_width
+            end
+          end
+        end
+      elsif Ansi.has_csi_prefix?(seq) && (parser.command & 0xff) == 'm'.ord
+        style = read_style(parser.params_slice, style)
+      elsif Ansi.has_osc_prefix?(seq) && (parser.command & 0xff) == 8
+        link = read_link(parser.data_slice, link)
+      elsif seq == "\n"
         x = bounds.min.x
         y += 1
-        i += 1
-        break if y >= bounds.max.y
-        next
-      end
-
-      if byte == '\r'.ord
+      elsif seq == "\r"
         x = bounds.min.x
-        i += 1
-        next
+      elsif !seq.empty? && seq.byte_at(0) >= 0xc0
+        fold_screen_cell(screen, last_x, last_y, seq) if last_x >= 0
+      elsif pass_through?(seq)
+        pending += seq
       end
 
-      segment, i = read_print_segment(value, i)
-      x, y, done, pending, last_x, last_y = render_segment(
-        screen, method, bounds, segment, x, y, style, link, truncate, tail_cell, tail_width, pending, last_x, last_y
-      )
-      break if done
+      state = new_state
+      str = str.byte_slice(n)
+      break if y >= bounds.max.y
     end
 
     fold_screen_cell(screen, last_x, last_y, pending) unless pending.empty? || last_x < 0
   end
+
+  # ameba:enable Metrics/CyclomaticComplexity
 
   private def self.build_tail_cell(method : WidthMethod, truncate : Bool, tail : String, style : Style, link : Link) : {Cell, Int32}
     if truncate && !tail.empty?
@@ -286,67 +482,6 @@ module Ultraviolet
     segment_len = i - segment_start
     segment = value.byte_slice(segment_start, segment_len) || ""
     {segment, i}
-  end
-
-  private def self.render_segment(
-    screen : Screen,
-    method : WidthMethod,
-    bounds : Rectangle,
-    segment : String,
-    x : Int32,
-    y : Int32,
-    style : Style,
-    link : Link,
-    truncate : Bool,
-    tail_cell : Cell,
-    tail_width : Int32,
-    pending : String,
-    last_x : Int32,
-    last_y : Int32,
-  ) : {Int32, Int32, Bool, String, Int32, Int32}
-    done = false
-
-    Ansi.each_grapheme_cluster(segment) do |grapheme, _shard_width|
-      width = method.call(grapheme)
-
-      if width <= 0
-        fold_screen_cell(screen, last_x, last_y, grapheme) if last_x >= 0
-        next
-      end
-
-      content = grapheme
-      unless pending.empty?
-        content = pending + content
-        pending = ""
-      end
-
-      if !truncate && x + width > bounds.max.x && y + 1 < bounds.max.y
-        x = bounds.min.x
-        y += 1
-      end
-
-      pos = Position.new(x, y)
-      if pos.in?(bounds)
-        if truncate && tail_width > 0 && x + width > bounds.max.x - tail_width
-          cell = tail_cell.clone
-          cell.style = style
-          cell.link = link
-          screen.set_cell(x, y, cell)
-          last_x = x
-          last_y = y
-          done = true
-          break
-        end
-
-        cell = Cell.new(content, width, style, link)
-        screen.set_cell(x, y, cell)
-        last_x = x
-        last_y = y
-        x += width
-      end
-    end
-
-    {x, y, done, pending, last_x, last_y}
   end
 
   private def self.fold_screen_cell(screen : Screen, x : Int32, y : Int32, text : String) : Nil
