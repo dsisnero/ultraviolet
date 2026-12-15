@@ -5759,6 +5759,24 @@
       "source_owner": "vt_oracle"
     },
     {
+      "source_id": "internal/conformance/painted_test.go::constant::paintMarker",
+      "source_name": "paintMarker",
+      "source_kind": "constant",
+      "canonical": "paint_marker",
+      "status": "unmapped_source",
+      "basis": "direct",
+      "source_owner": "conformance"
+    },
+    {
+      "source_id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "source_name": "FuzzPaintedCoversChanges",
+      "source_kind": "function",
+      "canonical": "fuzz_painted_covers_changes",
+      "status": "unmapped_source",
+      "basis": "direct",
+      "source_owner": "conformance"
+    },
+    {
       "source_id": "internal/conformance/program.go::type::Op",
       "source_name": "Op",
       "source_kind": "type",
@@ -11590,8 +11608,12 @@
       "source_name": "passThrough",
       "source_kind": "function",
       "canonical": "pass_through",
-      "status": "unmapped_source",
-      "basis": "direct"
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.pass_through?",
+      "target_name": "Ultraviolet.pass_through?",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "ultraviolet"
     },
     {
       "source_id": "styled.go::function::terminated",
@@ -11608,6 +11630,26 @@
       "canonical": "print_string",
       "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.print_string",
       "target_name": "Ultraviolet.print_string",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "ultraviolet"
+    },
+    {
+      "source_id": "styled.go::function::IndependentLine",
+      "source_name": "IndependentLine",
+      "source_kind": "function",
+      "canonical": "independent_line",
+      "status": "ambiguous",
+      "basis": "direct"
+    },
+    {
+      "source_id": "styled.go::function::plainLine",
+      "source_name": "plainLine",
+      "source_kind": "function",
+      "canonical": "plain_line",
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.plain_line",
+      "target_name": "Ultraviolet.plain_line",
       "target_kind": "method",
       "status": "matched",
       "basis": "direct",
@@ -11718,6 +11760,22 @@
       "source_name": "TestPassThroughDoesNotAffectWidth",
       "source_kind": "function",
       "canonical": "test_pass_through_does_not_affect_width",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "styled_test.go::function::TestIndependentLine",
+      "source_name": "TestIndependentLine",
+      "source_kind": "function",
+      "canonical": "test_independent_line",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
+      "source_name": "TestIndependentLineDrawsTheSame",
+      "source_kind": "function",
+      "canonical": "test_independent_line_draws_the_same",
       "status": "unmapped_source",
       "basis": "direct"
     },
@@ -13090,6 +13148,42 @@
       "target_owner": "ultraviolet"
     },
     {
+      "source_id": "terminal_renderer.go::function::ownContent",
+      "source_name": "ownContent",
+      "source_kind": "function",
+      "canonical": "own_content",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.own_content",
+      "target_name": "Ultraviolet.TerminalRenderer.own_content",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::adoptCells",
+      "source_name": "adoptCells",
+      "source_kind": "function",
+      "canonical": "adopt_cells",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cells",
+      "target_name": "Ultraviolet.TerminalRenderer.adopt_cells",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::adoptCell",
+      "source_name": "adoptCell",
+      "source_kind": "function",
+      "canonical": "adopt_cell",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cell",
+      "target_name": "Ultraviolet.TerminalRenderer.adopt_cell",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "terminal_renderer"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.putCell",
       "source_name": "TerminalRenderer.putCell",
       "source_kind": "method",
@@ -13251,6 +13345,18 @@
       "canonical": "line_has_drift",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_has_drift",
       "target_name": "Ultraviolet.TerminalRenderer.line_has_drift",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "direct",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::lineUnchanged",
+      "source_name": "lineUnchanged",
+      "source_kind": "function",
+      "canonical": "line_unchanged",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_unchanged?",
+      "target_name": "Ultraviolet.TerminalRenderer.line_unchanged?",
       "target_kind": "method",
       "status": "matched",
       "basis": "direct",
@@ -13486,6 +13592,66 @@
       "target_owner": "terminal_renderer"
     },
     {
+      "source_id": "terminal_renderer.go::type::span",
+      "source_name": "span",
+      "source_kind": "type",
+      "canonical": "span",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "source_name": "TerminalRenderer.beginPaint",
+      "source_kind": "method",
+      "canonical": "begin_paint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.begin_paint",
+      "target_name": "Ultraviolet.TerminalRenderer.begin_paint",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "owner",
+      "source_owner": "terminal_renderer",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "source_name": "TerminalRenderer.paint",
+      "source_kind": "method",
+      "canonical": "paint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint",
+      "target_name": "Ultraviolet.TerminalRenderer.paint",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "owner",
+      "source_owner": "terminal_renderer",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "source_name": "TerminalRenderer.paintRows",
+      "source_kind": "method",
+      "canonical": "paint_rows",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_rows",
+      "target_name": "Ultraviolet.TerminalRenderer.paint_rows",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "owner",
+      "source_owner": "terminal_renderer",
+      "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "source_name": "TerminalRenderer.Painted",
+      "source_kind": "method",
+      "canonical": "painted",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.painted",
+      "target_name": "Ultraviolet.TerminalRenderer.painted",
+      "target_kind": "method",
+      "status": "matched",
+      "basis": "owner",
+      "source_owner": "terminal_renderer",
+      "target_owner": "terminal_renderer"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.Redraw",
       "source_name": "TerminalRenderer.Redraw",
       "source_kind": "method",
@@ -13661,6 +13827,70 @@
       "status": "matched",
       "basis": "direct",
       "target_owner": "terminal_renderer"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::pointsInto",
+      "source_name": "pointsInto",
+      "source_kind": "function",
+      "canonical": "points_into",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "source_name": "TestRendererModelDoesNotKeepFrames",
+      "source_kind": "function",
+      "canonical": "test_renderer_model_does_not_keep_frames",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::typingFrames",
+      "source_name": "typingFrames",
+      "source_kind": "function",
+      "canonical": "typing_frames",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "source_name": "BenchmarkRenderTyping",
+      "source_kind": "function",
+      "canonical": "benchmark_render_typing",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::renderRows",
+      "source_name": "renderRows",
+      "source_kind": "function",
+      "canonical": "render_rows",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::wideRows",
+      "source_name": "wideRows",
+      "source_kind": "function",
+      "canonical": "wide_rows",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "source_name": "TestUnchangedWideRowsAreNotRepainted",
+      "source_kind": "function",
+      "canonical": "test_unchanged_wide_rows_are_not_repainted",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "source_name": "TestChangedWideRowIsRepainted",
+      "source_kind": "function",
+      "canonical": "test_changed_wide_row_is_repainted",
+      "status": "unmapped_source",
+      "basis": "direct"
     },
     {
       "source_id": "terminal_renderer_hardscroll.go::method::TerminalRenderer.scrollOptimize",
@@ -14436,6 +14666,14 @@
       "source_name": "TestRendererClearsRowsAFrameGotBack",
       "source_kind": "function",
       "canonical": "test_renderer_clears_rows_a_frame_got_back",
+      "status": "unmapped_source",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_test.go::function::TestRendererPainted",
+      "source_name": "TestRendererPainted",
+      "source_kind": "function",
+      "canonical": "test_renderer_painted",
       "status": "unmapped_source",
       "basis": "direct"
     },
@@ -20257,6 +20495,15 @@
       "details": "no target method surface"
     },
     {
+      "source_id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
       "source_id": "internal/conformance/program.go::function::opByte",
       "status": "surface_unmodeled",
       "arity_match": false,
@@ -23068,13 +23315,15 @@
     },
     {
       "source_id": "styled.go::function::passThrough",
-      "status": "surface_unmodeled",
-      "arity_match": false,
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.pass_through?",
+      "status": "surface_match",
+      "arity_match": true,
       "source_arity": 1,
-      "target_arity": 0,
-      "return_type_match": false,
+      "target_arity": 1,
+      "return_type_match": true,
       "source_return": "bool",
-      "details": "no target method surface"
+      "target_return": "Bool",
+      "details": "arity 1->1"
     },
     {
       "source_id": "styled.go::function::terminated",
@@ -23097,6 +23346,28 @@
       "source_return": "(lines []Line)",
       "target_return": "Nil",
       "details": "arity 8->8 return (lines []Line)->Nil"
+    },
+    {
+      "source_id": "styled.go::function::IndependentLine",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 3,
+      "target_arity": 0,
+      "return_type_match": false,
+      "source_return": "bool",
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "styled.go::function::plainLine",
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.plain_line",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 3,
+      "target_arity": 3,
+      "return_type_match": true,
+      "source_return": "bool",
+      "target_return": "Bool",
+      "details": "arity 3->3"
     },
     {
       "source_id": "styled.go::function::ReadStyle",
@@ -23211,6 +23482,24 @@
     },
     {
       "source_id": "styled_test.go::function::TestPassThroughDoesNotAffectWidth",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "styled_test.go::function::TestIndependentLine",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
       "status": "surface_unmodeled",
       "arity_match": false,
       "source_arity": 1,
@@ -24212,6 +24501,40 @@
       "details": "arity 2->2"
     },
     {
+      "source_id": "terminal_renderer.go::function::ownContent",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.own_content",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 1,
+      "target_arity": 1,
+      "return_type_match": true,
+      "source_return": "string",
+      "target_return": "String",
+      "details": "arity 1->1"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::adoptCells",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cells",
+      "status": "surface_mismatch",
+      "arity_match": false,
+      "source_arity": 2,
+      "target_arity": 3,
+      "return_type_match": true,
+      "target_return": "Nil",
+      "details": "arity 2->3"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::adoptCell",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cell",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 3,
+      "target_arity": 3,
+      "return_type_match": true,
+      "target_return": "Nil",
+      "details": "arity 3->3"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.putCell",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.put_cell",
       "status": "surface_match",
@@ -24348,6 +24671,18 @@
     {
       "source_id": "terminal_renderer.go::function::lineHasDrift",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_has_drift",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 2,
+      "target_arity": 2,
+      "return_type_match": true,
+      "source_return": "bool",
+      "target_return": "Bool",
+      "details": "arity 2->2"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::lineUnchanged",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_unchanged?",
       "status": "surface_match",
       "arity_match": true,
       "source_arity": 2,
@@ -24547,6 +24882,51 @@
       "details": "arity 1->1"
     },
     {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.begin_paint",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 1,
+      "target_arity": 1,
+      "return_type_match": true,
+      "target_return": "Nil",
+      "details": "arity 1->1"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 3,
+      "target_arity": 3,
+      "return_type_match": true,
+      "target_return": "Nil",
+      "details": "arity 3->3"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_rows",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 2,
+      "target_arity": 2,
+      "return_type_match": true,
+      "target_return": "Nil",
+      "details": "arity 2->2"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.painted",
+      "status": "surface_match",
+      "arity_match": true,
+      "source_arity": 1,
+      "target_arity": 1,
+      "return_type_match": true,
+      "source_return": "bool",
+      "target_return": "Bool",
+      "details": "arity 1->1"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.Redraw",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.redraw",
       "status": "surface_match",
@@ -24665,10 +25045,10 @@
       "arity_match": false,
       "source_arity": 9,
       "target_arity": 8,
-      "return_type_match": true,
-      "source_return": "string",
-      "target_return": "String",
-      "details": "arity 9->8"
+      "return_type_match": false,
+      "source_return": "(string, int)",
+      "target_return": "{String, Int32}",
+      "details": "arity 9->8 return (string, int)->{String, Int32}"
     },
     {
       "source_id": "terminal_renderer.go::function::moveCursor",
@@ -24678,9 +25058,9 @@
       "source_arity": 5,
       "target_arity": 4,
       "return_type_match": false,
-      "source_return": "(seq string)",
+      "source_return": "(seq string, from int)",
       "target_return": "Nil",
-      "details": "arity 5->4 return (seq string)->Nil"
+      "details": "arity 5->4 return (seq string, from int)->Nil"
     },
     {
       "source_id": "terminal_renderer.go::function::xtermCaps",
@@ -24704,6 +25084,82 @@
       "return_type_match": true,
       "target_return": "Nil",
       "details": "arity 1->1"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::pointsInto",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 2,
+      "target_arity": 0,
+      "return_type_match": false,
+      "source_return": "bool",
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::typingFrames",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "source_return": "[]string",
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::renderRows",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 5,
+      "target_arity": 0,
+      "return_type_match": false,
+      "source_return": "int",
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::wideRows",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 2,
+      "target_arity": 0,
+      "return_type_match": false,
+      "source_return": "[]string",
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
     },
     {
       "source_id": "terminal_renderer_hardscroll.go::method::TerminalRenderer.scrollOptimize",
@@ -25504,6 +25960,15 @@
     },
     {
       "source_id": "terminal_renderer_test.go::function::TestRendererClearsRowsAFrameGotBack",
+      "status": "surface_unmodeled",
+      "arity_match": false,
+      "source_arity": 1,
+      "target_arity": 0,
+      "return_type_match": false,
+      "details": "no target method surface"
+    },
+    {
+      "source_id": "terminal_renderer_test.go::function::TestRendererPainted",
       "status": "surface_unmodeled",
       "arity_match": false,
       "source_arity": 1,
@@ -33728,6 +34193,26 @@
       "basis": "direct"
     },
     {
+      "source_id": "internal/conformance/painted_test.go::constant::paintMarker",
+      "kind": "constant",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "internal/conformance/painted_test.go::constant::paintMarker",
+      "basis": "direct"
+    },
+    {
+      "source_id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "basis": "direct"
+    },
+    {
       "source_id": "internal/conformance/program.go::constant::InlineRowsAbove",
       "kind": "constant",
       "inventory_status": "ported",
@@ -40382,6 +40867,16 @@
       "basis": "direct"
     },
     {
+      "source_id": "styled.go::function::IndependentLine",
+      "kind": "function",
+      "inventory_status": "ported",
+      "map_status": "ambiguous",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "styled.go::function::IndependentLine",
+      "basis": "direct"
+    },
+    {
       "source_id": "styled.go::function::NewStyledString",
       "kind": "function",
       "inventory_status": "ported",
@@ -40421,10 +40916,26 @@
       "source_id": "styled.go::function::passThrough",
       "kind": "function",
       "inventory_status": "missing",
-      "map_status": "unmapped",
-      "divergence": "-",
-      "target_name": "-",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.pass_through?",
       "entity_id": "styled.go::function::passThrough",
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.pass_through?",
+      "target_file": "src/ultraviolet/styled.cr",
+      "target_owner": "ultraviolet",
+      "basis": "direct"
+    },
+    {
+      "source_id": "styled.go::function::plainLine",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.plain_line",
+      "entity_id": "styled.go::function::plainLine",
+      "target_id": "src/ultraviolet/styled.cr::method::Ultraviolet.plain_line",
+      "target_file": "src/ultraviolet/styled.cr",
+      "target_owner": "ultraviolet",
       "basis": "direct"
     },
     {
@@ -40595,6 +41106,26 @@
       "basis": "direct"
     },
     {
+      "source_id": "styled_test.go::function::TestIndependentLine",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "styled_test.go::function::TestIndependentLine",
+      "basis": "direct"
+    },
+    {
+      "source_id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
+      "basis": "direct"
+    },
+    {
       "source_id": "styled_test.go::function::TestPassThroughDoesNotAffectWidth",
       "kind": "function",
       "inventory_status": "missing",
@@ -40673,6 +41204,24 @@
       "target_name": "-",
       "entity_id": "styled_test.go::function::newWcCell",
       "basis": "direct"
+    },
+    {
+      "source_id": "styled_test.go::test::TestIndependentLine",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
+    },
+    {
+      "source_id": "styled_test.go::test::TestIndependentLineDrawsTheSame",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
     },
     {
       "source_id": "styled_test.go::test::TestPassThroughDoesNotAffectWidth",
@@ -41929,6 +42478,32 @@
       "basis": "direct"
     },
     {
+      "source_id": "terminal_renderer.go::function::adoptCell",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.adopt_cell",
+      "entity_id": "terminal_renderer.go::function::adoptCell",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cell",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::adoptCells",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.adopt_cells",
+      "entity_id": "terminal_renderer.go::function::adoptCells",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cells",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "direct"
+    },
+    {
       "source_id": "terminal_renderer.go::function::canClearWith",
       "kind": "function",
       "inventory_status": "missing",
@@ -41968,6 +42543,19 @@
       "basis": "direct"
     },
     {
+      "source_id": "terminal_renderer.go::function::lineUnchanged",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.line_unchanged?",
+      "entity_id": "terminal_renderer.go::function::lineUnchanged",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_unchanged?",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "direct"
+    },
+    {
       "source_id": "terminal_renderer.go::function::moveCursor",
       "kind": "function",
       "inventory_status": "missing",
@@ -41989,6 +42577,19 @@
       "target_name": "Ultraviolet.TerminalRenderer.not_local",
       "entity_id": "terminal_renderer.go::function::notLocal",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.not_local",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer.go::function::ownContent",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.own_content",
+      "entity_id": "terminal_renderer.go::function::ownContent",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.own_content",
       "target_file": "src/ultraviolet/terminal_renderer.cr",
       "target_owner": "terminal_renderer",
       "basis": "direct"
@@ -42116,6 +42717,19 @@
       "target_name": "Ultraviolet.TerminalRenderer.move_to",
       "entity_id": "terminal_renderer.go::method::TerminalRenderer.MoveTo",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.move_to",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "owner"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "kind": "method",
+      "inventory_status": "ported",
+      "map_status": "matched",
+      "divergence": "-",
+      "target_name": "Ultraviolet.TerminalRenderer.painted",
+      "entity_id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.painted",
       "target_file": "src/ultraviolet/terminal_renderer.cr",
       "target_owner": "terminal_renderer",
       "basis": "owner"
@@ -42391,6 +43005,19 @@
       "basis": "owner"
     },
     {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "kind": "method",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.begin_paint",
+      "entity_id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.begin_paint",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "owner"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.clearBelow",
       "kind": "method",
       "inventory_status": "missing",
@@ -42599,6 +43226,19 @@
       "basis": "owner"
     },
     {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "kind": "method",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.paint",
+      "entity_id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "owner"
+    },
+    {
       "source_id": "terminal_renderer.go::method::TerminalRenderer.paintLine",
       "kind": "method",
       "inventory_status": "missing",
@@ -42607,6 +43247,19 @@
       "target_name": "Ultraviolet.TerminalRenderer.paint_line",
       "entity_id": "terminal_renderer.go::method::TerminalRenderer.paintLine",
       "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_line",
+      "target_file": "src/ultraviolet/terminal_renderer.cr",
+      "target_owner": "terminal_renderer",
+      "basis": "owner"
+    },
+    {
+      "source_id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "kind": "method",
+      "inventory_status": "missing",
+      "map_status": "matched",
+      "divergence": "falsely_missing",
+      "target_name": "Ultraviolet.TerminalRenderer.paint_rows",
+      "entity_id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "target_id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_rows",
       "target_file": "src/ultraviolet/terminal_renderer.cr",
       "target_owner": "terminal_renderer",
       "basis": "owner"
@@ -42861,6 +43514,16 @@
       "basis": "direct"
     },
     {
+      "source_id": "terminal_renderer.go::type::span",
+      "kind": "type",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer.go::type::span",
+      "basis": "direct"
+    },
+    {
       "source_id": "terminal_renderer.go::type::tFlag",
       "kind": "type",
       "inventory_status": "missing",
@@ -42869,6 +43532,113 @@
       "target_name": "-",
       "entity_id": "terminal_renderer.go::type::tFlag",
       "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::pointsInto",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_content_test.go::function::pointsInto",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::function::typingFrames",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_content_test.go::function::typingFrames",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_content_test.go::test::TestRendererModelDoesNotKeepFrames",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::renderRows",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_drift_test.go::function::renderRows",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::function::wideRows",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_drift_test.go::function::wideRows",
+      "basis": "direct"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::test::TestChangedWideRowIsRepainted",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
+    },
+    {
+      "source_id": "terminal_renderer_drift_test.go::test::TestUnchangedWideRowsAreNotRepainted",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
     },
     {
       "source_id": "terminal_renderer_hardscroll.go::method::TerminalRenderer.scrollBuffer",
@@ -43528,6 +44298,16 @@
       "basis": "direct"
     },
     {
+      "source_id": "terminal_renderer_test.go::function::TestRendererPainted",
+      "kind": "function",
+      "inventory_status": "missing",
+      "map_status": "unmapped",
+      "divergence": "-",
+      "target_name": "-",
+      "entity_id": "terminal_renderer_test.go::function::TestRendererPainted",
+      "basis": "direct"
+    },
+    {
       "source_id": "terminal_renderer_test.go::function::TestRendererPhantomCursor",
       "kind": "function",
       "inventory_status": "missing",
@@ -44151,6 +44931,15 @@
     },
     {
       "source_id": "terminal_renderer_test.go::test::TestRendererNoWrapOnDriftLine",
+      "kind": "test",
+      "inventory_status": "ported",
+      "map_status": "no_facts",
+      "divergence": "falsely_ported",
+      "target_name": "-",
+      "basis": "-"
+    },
+    {
+      "source_id": "terminal_renderer_test.go::test::TestRendererPainted",
       "kind": "test",
       "inventory_status": "ported",
       "map_status": "no_facts",

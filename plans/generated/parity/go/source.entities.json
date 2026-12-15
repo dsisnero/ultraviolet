@@ -4362,6 +4362,22 @@
       "signature": "(*testing.T t, int y) -> string"
     },
     {
+      "id": "internal/conformance/painted_test.go::constant::paintMarker",
+      "name": "paintMarker",
+      "kind": "constant",
+      "file": "internal/conformance/painted_test.go",
+      "qualified_name": "paintMarker",
+      "signature": null
+    },
+    {
+      "id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "name": "FuzzPaintedCoversChanges",
+      "kind": "function",
+      "file": "internal/conformance/painted_test.go",
+      "qualified_name": "FuzzPaintedCoversChanges",
+      "signature": "(*testing.F f)"
+    },
+    {
       "id": "internal/conformance/program.go::type::Op",
       "name": "Op",
       "kind": "type",
@@ -8762,6 +8778,22 @@
       "signature": "(Screen s, WidthMethod m, int x, int y, Rectangle bounds, T str, bool truncate, string tail) -> (lines []Line)"
     },
     {
+      "id": "styled.go::function::IndependentLine",
+      "name": "IndependentLine",
+      "kind": "function",
+      "file": "styled.go",
+      "qualified_name": "IndependentLine",
+      "signature": "(WidthMethod m, string line, bool last) -> bool"
+    },
+    {
+      "id": "styled.go::function::plainLine",
+      "name": "plainLine",
+      "kind": "function",
+      "file": "styled.go",
+      "qualified_name": "plainLine",
+      "signature": "(string line, func(string, byte, *ansi.Parser) (string, int, int, byte) decode, bool last) -> bool"
+    },
+    {
       "id": "styled.go::function::ReadStyle",
       "name": "ReadStyle",
       "kind": "function",
@@ -8863,6 +8895,22 @@
       "kind": "function",
       "file": "styled_test.go",
       "qualified_name": "TestPassThroughDoesNotAffectWidth",
+      "signature": "(*testing.T t)"
+    },
+    {
+      "id": "styled_test.go::function::TestIndependentLine",
+      "name": "TestIndependentLine",
+      "kind": "function",
+      "file": "styled_test.go",
+      "qualified_name": "TestIndependentLine",
+      "signature": "(*testing.T t)"
+    },
+    {
+      "id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
+      "name": "TestIndependentLineDrawsTheSame",
+      "kind": "function",
+      "file": "styled_test.go",
+      "qualified_name": "TestIndependentLineDrawsTheSame",
       "signature": "(*testing.T t)"
     },
     {
@@ -9898,6 +9946,30 @@
       "signature": "(*Cell a, *Cell b) -> bool"
     },
     {
+      "id": "terminal_renderer.go::function::ownContent",
+      "name": "ownContent",
+      "kind": "function",
+      "file": "terminal_renderer.go",
+      "qualified_name": "ownContent",
+      "signature": "(string s) -> string"
+    },
+    {
+      "id": "terminal_renderer.go::function::adoptCells",
+      "name": "adoptCells",
+      "kind": "function",
+      "file": "terminal_renderer.go",
+      "qualified_name": "adoptCells",
+      "signature": "(Line dst, Line src)"
+    },
+    {
+      "id": "terminal_renderer.go::function::adoptCell",
+      "name": "adoptCell",
+      "kind": "function",
+      "file": "terminal_renderer.go",
+      "qualified_name": "adoptCell",
+      "signature": "(Line l, int x, *Cell c)"
+    },
+    {
       "id": "terminal_renderer.go::method::TerminalRenderer.putCell",
       "name": "putCell",
       "kind": "method",
@@ -10000,6 +10072,14 @@
       "file": "terminal_renderer.go",
       "qualified_name": "lineHasDrift",
       "signature": "(ansi.Method m, Line line) -> bool"
+    },
+    {
+      "id": "terminal_renderer.go::function::lineUnchanged",
+      "name": "lineUnchanged",
+      "kind": "function",
+      "file": "terminal_renderer.go",
+      "qualified_name": "lineUnchanged",
+      "signature": "(Line a, Line b) -> bool"
     },
     {
       "id": "terminal_renderer.go::method::TerminalRenderer.paintLine",
@@ -10146,6 +10226,46 @@
       "signature": "(int height)"
     },
     {
+      "id": "terminal_renderer.go::type::span",
+      "name": "span",
+      "kind": "type",
+      "file": "terminal_renderer.go",
+      "qualified_name": "span",
+      "signature": null
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "name": "beginPaint",
+      "kind": "method",
+      "file": "terminal_renderer.go",
+      "qualified_name": "TerminalRenderer.beginPaint",
+      "signature": "(int height)"
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "name": "paint",
+      "kind": "method",
+      "file": "terminal_renderer.go",
+      "qualified_name": "TerminalRenderer.paint",
+      "signature": "(int y, int x0, int x1)"
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "name": "paintRows",
+      "kind": "method",
+      "file": "terminal_renderer.go",
+      "qualified_name": "TerminalRenderer.paintRows",
+      "signature": "(int y0, int y1)"
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "name": "Painted",
+      "kind": "method",
+      "file": "terminal_renderer.go",
+      "qualified_name": "TerminalRenderer.Painted",
+      "signature": "(Rectangle area) -> bool"
+    },
+    {
       "id": "terminal_renderer.go::method::TerminalRenderer.Redraw",
       "name": "Redraw",
       "kind": "method",
@@ -10231,7 +10351,7 @@
       "kind": "function",
       "file": "terminal_renderer.go",
       "qualified_name": "relativeCursorMove",
-      "signature": "(*TerminalRenderer s, *RenderBuffer newbuf, int fx, int fy, int tx, int ty, bool overwrite, bool useTabs, bool useBackspace) -> string"
+      "signature": "(*TerminalRenderer s, *RenderBuffer newbuf, int fx, int fy, int tx, int ty, bool overwrite, bool useTabs, bool useBackspace) -> (string, int)"
     },
     {
       "id": "terminal_renderer.go::function::moveCursor",
@@ -10239,7 +10359,7 @@
       "kind": "function",
       "file": "terminal_renderer.go",
       "qualified_name": "moveCursor",
-      "signature": "(*TerminalRenderer s, *RenderBuffer newbuf, int x, int y, bool overwrite) -> (seq string)"
+      "signature": "(*TerminalRenderer s, *RenderBuffer newbuf, int x, int y, bool overwrite) -> (seq string, from int)"
     },
     {
       "id": "terminal_renderer.go::function::xtermCaps",
@@ -10256,6 +10376,70 @@
       "file": "terminal_renderer.go",
       "qualified_name": "resetTouched",
       "signature": "([]*LineData touched)"
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::pointsInto",
+      "name": "pointsInto",
+      "kind": "function",
+      "file": "terminal_renderer_content_test.go",
+      "qualified_name": "pointsInto",
+      "signature": "(string s, string frame) -> bool"
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "name": "TestRendererModelDoesNotKeepFrames",
+      "kind": "function",
+      "file": "terminal_renderer_content_test.go",
+      "qualified_name": "TestRendererModelDoesNotKeepFrames",
+      "signature": "(*testing.T t)"
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::typingFrames",
+      "name": "typingFrames",
+      "kind": "function",
+      "file": "terminal_renderer_content_test.go",
+      "qualified_name": "typingFrames",
+      "signature": "(int n) -> []string"
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "name": "BenchmarkRenderTyping",
+      "kind": "function",
+      "file": "terminal_renderer_content_test.go",
+      "qualified_name": "BenchmarkRenderTyping",
+      "signature": "(*testing.B b)"
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::renderRows",
+      "name": "renderRows",
+      "kind": "function",
+      "file": "terminal_renderer_drift_test.go",
+      "qualified_name": "renderRows",
+      "signature": "(*testing.T t, *TerminalRenderer r, *bytes.Buffer out, *ScreenBuffer buf, []string rows) -> int"
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::wideRows",
+      "name": "wideRows",
+      "kind": "function",
+      "file": "terminal_renderer_drift_test.go",
+      "qualified_name": "wideRows",
+      "signature": "(string glyph, int n) -> []string"
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "name": "TestUnchangedWideRowsAreNotRepainted",
+      "kind": "function",
+      "file": "terminal_renderer_drift_test.go",
+      "qualified_name": "TestUnchangedWideRowsAreNotRepainted",
+      "signature": "(*testing.T t)"
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "name": "TestChangedWideRowIsRepainted",
+      "kind": "function",
+      "file": "terminal_renderer_drift_test.go",
+      "qualified_name": "TestChangedWideRowIsRepainted",
+      "signature": "(*testing.T t)"
     },
     {
       "id": "terminal_renderer_hardscroll.go::method::TerminalRenderer.scrollOptimize",
@@ -10967,6 +11151,14 @@
       "kind": "function",
       "file": "terminal_renderer_test.go",
       "qualified_name": "TestRendererClearsRowsAFrameGotBack",
+      "signature": "(*testing.T t)"
+    },
+    {
+      "id": "terminal_renderer_test.go::function::TestRendererPainted",
+      "name": "TestRendererPainted",
+      "kind": "function",
+      "file": "terminal_renderer_test.go",
+      "qualified_name": "TestRendererPainted",
       "signature": "(*testing.T t)"
     },
     {

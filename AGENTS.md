@@ -7,7 +7,7 @@
 
 Crystal port of Charm's ultraviolet (Go) from
 [charmbracelet/ultraviolet](https://github.com/charmbracelet/ultraviolet),
-vendored at `vendor/ultraviolet/` (commit `39a2990`; port pending,
+vendored at `vendor/ultraviolet/` (commit `39a2990`, behavior fully ported;
 refresh record in [plans/commit_39a2990.md](plans/commit_39a2990.md)).
 
 ## Commands

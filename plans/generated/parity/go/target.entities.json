@@ -8858,6 +8858,38 @@
       "signature": "(Array(Cell) row, Int32 x, Cell cell) -> Nil"
     },
     {
+      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.independent_line#decl:v1:7af361eed35cd93891c86ec01453af8f709d14f27aa0514751a205589fdea77c",
+      "name": "independent_line",
+      "kind": "method",
+      "file": "src/ultraviolet/styled.cr",
+      "qualified_name": "Ultraviolet.independent_line",
+      "signature": "(WidthMethod method, String line, Bool last) -> Bool"
+    },
+    {
+      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.independent_line#decl:v1:0260a10dd992e1060445c5ee8aa2e8e6ed513feceb5bd56ecc7903d73ce5949d",
+      "name": "independent_line",
+      "kind": "method",
+      "file": "src/ultraviolet/styled.cr",
+      "qualified_name": "Ultraviolet.independent_line",
+      "signature": "(Ansi::Method method, String line, Bool last) -> Bool"
+    },
+    {
+      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.decode_line_sequence",
+      "name": "decode_line_sequence",
+      "kind": "method",
+      "file": "src/ultraviolet/styled.cr",
+      "qualified_name": "Ultraviolet.decode_line_sequence",
+      "signature": "(Ansi::Method method, String line, UInt8 state, Ansi::Parser? parser) -> {String, Int32, Int32, UInt8}"
+    },
+    {
+      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.plain_line",
+      "name": "plain_line",
+      "kind": "method",
+      "file": "src/ultraviolet/styled.cr",
+      "qualified_name": "Ultraviolet.plain_line",
+      "signature": "(String line, Ansi::Method method, Bool last) -> Bool"
+    },
+    {
       "id": "src/ultraviolet/styled.cr::method::Ultraviolet.strip_ansi",
       "name": "strip_ansi",
       "kind": "method",
@@ -8872,6 +8904,14 @@
       "file": "src/ultraviolet/styled.cr",
       "qualified_name": "Ultraviolet.skip_escape",
       "signature": "(String value, Int32 index) -> Int32"
+    },
+    {
+      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.pass_through?",
+      "name": "pass_through?",
+      "kind": "method",
+      "file": "src/ultraviolet/styled.cr",
+      "qualified_name": "Ultraviolet.pass_through?",
+      "signature": "(String seq) -> Bool"
     },
     {
       "id": "src/ultraviolet/styled.cr::method::Ultraviolet.print_string",
@@ -8896,14 +8936,6 @@
       "file": "src/ultraviolet/styled.cr",
       "qualified_name": "Ultraviolet.read_print_segment",
       "signature": "(String value, Int32 index) -> {String, Int32}"
-    },
-    {
-      "id": "src/ultraviolet/styled.cr::method::Ultraviolet.render_segment",
-      "name": "render_segment",
-      "kind": "method",
-      "file": "src/ultraviolet/styled.cr",
-      "qualified_name": "Ultraviolet.render_segment",
-      "signature": "(Screen screen, WidthMethod method, Rectangle bounds, String segment, Int32 x, Int32 y, Style style, Link link, Bool truncate, Cell tail_cell, Int32 tail_width, String pending, Int32 last_x, Int32 last_y) -> {Int32, Int32, Bool, String, Int32, Int32}"
     },
     {
       "id": "src/ultraviolet/styled.cr::method::Ultraviolet.fold_screen_cell",
@@ -10218,6 +10250,38 @@
       "signature": null
     },
     {
+      "id": "src/ultraviolet/terminal_renderer.cr::constant::Ultraviolet.TerminalRenderer.ASCII_CONTENT",
+      "name": "ASCII_CONTENT",
+      "kind": "constant",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.ASCII_CONTENT",
+      "signature": null
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.own_content",
+      "name": "own_content",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.own_content",
+      "signature": "(String s) -> String"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cells",
+      "name": "adopt_cells",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.adopt_cells",
+      "signature": "(Line dst, Line src, Int32 start) -> Nil"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.adopt_cell",
+      "name": "adopt_cell",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.adopt_cell",
+      "signature": "(Line l, Int32 x, Cell? c) -> Nil"
+    },
+    {
       "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.initialize",
       "name": "initialize",
       "kind": "method",
@@ -10522,6 +10586,22 @@
       "signature": "(Ansi::Method method, Line line) -> Bool"
     },
     {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.line_unchanged?",
+      "name": "line_unchanged?",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.line_unchanged?",
+      "signature": "(Line a, Line b) -> Bool"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.unchanged_drift_row?",
+      "name": "unchanged_drift_row?",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.unchanged_drift_row?",
+      "signature": "(Line? old_line, Line new_line, Int32 y, Bool drift, Bool force) -> Bool"
+    },
+    {
       "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_line",
       "name": "paint_line",
       "kind": "method",
@@ -10650,6 +10730,38 @@
       "signature": "(RenderBuffer newbuf) -> Nil"
     },
     {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.begin_paint",
+      "name": "begin_paint",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.begin_paint",
+      "signature": "(Int32 height) -> Nil"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint",
+      "name": "paint",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.paint",
+      "signature": "(Int32 y, Int32 x0, Int32 x1) -> Nil"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.paint_rows",
+      "name": "paint_rows",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.paint_rows",
+      "signature": "(Int32 y0, Int32 y1) -> Nil"
+    },
+    {
+      "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.painted",
+      "name": "painted",
+      "kind": "method",
+      "file": "src/ultraviolet/terminal_renderer.cr",
+      "qualified_name": "Ultraviolet.TerminalRenderer.painted",
+      "signature": "(Rectangle area) -> Bool"
+    },
+    {
       "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.render",
       "name": "render",
       "kind": "method",
@@ -10775,7 +10887,7 @@
       "kind": "method",
       "file": "src/ultraviolet/terminal_renderer.cr",
       "qualified_name": "Ultraviolet.TerminalRenderer.relative_cursor_move",
-      "signature": "(RenderBuffer? newbuf, Int32 fx, Int32 fy, Int32 tx, Int32 ty, Bool overwrite, Bool use_tabs, Bool use_backspace) -> String"
+      "signature": "(RenderBuffer? newbuf, Int32 fx, Int32 fy, Int32 tx, Int32 ty, Bool overwrite, Bool use_tabs, Bool use_backspace) -> {String, Int32}"
     },
     {
       "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.move_cursor_sequence",
@@ -10783,7 +10895,7 @@
       "kind": "method",
       "file": "src/ultraviolet/terminal_renderer.cr",
       "qualified_name": "Ultraviolet.TerminalRenderer.move_cursor_sequence",
-      "signature": "(RenderBuffer? newbuf, Int32 x, Int32 y, Bool overwrite) -> String"
+      "signature": "(RenderBuffer? newbuf, Int32 x, Int32 y, Bool overwrite) -> {String, Int32}"
     },
     {
       "id": "src/ultraviolet/terminal_renderer.cr::method::Ultraviolet.TerminalRenderer.xterm_caps",

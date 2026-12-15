@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline": {
-    "source_revision": "8ecbcf0",
-    "source_manifest_sha256": "4cd0b61fad575c78da7e5f8e30b7f97be3dd0c13043049ec4e17c675d8230339",
+    "source_revision": "39a2990",
+    "source_manifest_sha256": "fd622991e25a85e6fb5dddef0bbe54a1379b3e6770a9322f8b7fe1518ff5c3aa",
     "parser_mode": "tree-sitter",
     "parser_version": "15",
     "tool": "porting",
@@ -9073,6 +9073,28 @@
       "references": []
     },
     {
+      "id": "internal/conformance/painted_test.go::constant::paintMarker",
+      "subject": {
+        "kind": "constant",
+        "name": "paintMarker"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "internal/conformance/painted_test.go::function::FuzzPaintedCoversChanges",
+      "subject": {
+        "kind": "function",
+        "name": "FuzzPaintedCoversChanges"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "internal/conformance/program.go::constant::InlineRowsAbove",
       "subject": {
         "kind": "constant",
@@ -18113,6 +18135,24 @@
       "references": []
     },
     {
+      "id": "styled.go::function::IndependentLine",
+      "subject": {
+        "kind": "function",
+        "name": "IndependentLine"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "src/ultraviolet/styled.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
       "id": "styled.go::function::NewStyledString",
       "subject": {
         "kind": "function",
@@ -18171,6 +18211,17 @@
       "subject": {
         "kind": "function",
         "name": "passThrough"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "styled.go::function::plainLine",
+      "subject": {
+        "kind": "function",
+        "name": "plainLine"
       },
       "decision": {
         "recorded_status": "missing"
@@ -18388,6 +18439,28 @@
       "references": []
     },
     {
+      "id": "styled_test.go::function::TestIndependentLine",
+      "subject": {
+        "kind": "function",
+        "name": "TestIndependentLine"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "styled_test.go::function::TestIndependentLineDrawsTheSame",
+      "subject": {
+        "kind": "function",
+        "name": "TestIndependentLineDrawsTheSame"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "styled_test.go::function::TestPassThroughDoesNotAffectWidth",
       "subject": {
         "kind": "function",
@@ -18474,6 +18547,42 @@
         "recorded_status": "missing"
       },
       "references": []
+    },
+    {
+      "id": "styled_test.go::test::TestIndependentLine",
+      "subject": {
+        "kind": "test",
+        "name": "TestIndependentLine"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/styled_independent_line_spec.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
+      "id": "styled_test.go::test::TestIndependentLineDrawsTheSame",
+      "subject": {
+        "kind": "test",
+        "name": "TestIndependentLineDrawsTheSame"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/styled_independent_line_spec.cr",
+          "scheme": "path"
+        }
+      ]
     },
     {
       "id": "styled_test.go::test::TestPassThroughDoesNotAffectWidth",
@@ -20058,6 +20167,28 @@
       ]
     },
     {
+      "id": "terminal_renderer.go::function::adoptCell",
+      "subject": {
+        "kind": "function",
+        "name": "adoptCell"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer.go::function::adoptCells",
+      "subject": {
+        "kind": "function",
+        "name": "adoptCells"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "terminal_renderer.go::function::canClearWith",
       "subject": {
         "kind": "function",
@@ -20091,6 +20222,17 @@
       "references": []
     },
     {
+      "id": "terminal_renderer.go::function::lineUnchanged",
+      "subject": {
+        "kind": "function",
+        "name": "lineUnchanged"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "terminal_renderer.go::function::moveCursor",
       "subject": {
         "kind": "function",
@@ -20106,6 +20248,17 @@
       "subject": {
         "kind": "function",
         "name": "notLocal"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer.go::function::ownContent",
+      "subject": {
+        "kind": "function",
+        "name": "ownContent"
       },
       "decision": {
         "recorded_status": "missing"
@@ -20258,6 +20411,24 @@
       "subject": {
         "kind": "method",
         "name": "TerminalRenderer.MoveTo"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "src/ultraviolet/terminal_renderer.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.Painted",
+      "subject": {
+        "kind": "method",
+        "name": "TerminalRenderer.Painted"
       },
       "decision": {
         "recorded_status": "ported",
@@ -20643,6 +20814,17 @@
       "references": []
     },
     {
+      "id": "terminal_renderer.go::method::TerminalRenderer.beginPaint",
+      "subject": {
+        "kind": "method",
+        "name": "TerminalRenderer.beginPaint"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "terminal_renderer.go::method::TerminalRenderer.clearBelow",
       "subject": {
         "kind": "method",
@@ -20819,10 +21001,32 @@
       "references": []
     },
     {
+      "id": "terminal_renderer.go::method::TerminalRenderer.paint",
+      "subject": {
+        "kind": "method",
+        "name": "TerminalRenderer.paint"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "terminal_renderer.go::method::TerminalRenderer.paintLine",
       "subject": {
         "kind": "method",
         "name": "TerminalRenderer.paintLine"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer.go::method::TerminalRenderer.paintRows",
+      "subject": {
+        "kind": "method",
+        "name": "TerminalRenderer.paintRows"
       },
       "decision": {
         "recorded_status": "missing"
@@ -21117,6 +21321,17 @@
       "references": []
     },
     {
+      "id": "terminal_renderer.go::type::span",
+      "subject": {
+        "kind": "type",
+        "name": "span"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
       "id": "terminal_renderer.go::type::tFlag",
       "subject": {
         "kind": "type",
@@ -21126,6 +21341,148 @@
         "recorded_status": "missing"
       },
       "references": []
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::BenchmarkRenderTyping",
+      "subject": {
+        "kind": "function",
+        "name": "BenchmarkRenderTyping"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::TestRendererModelDoesNotKeepFrames",
+      "subject": {
+        "kind": "function",
+        "name": "TestRendererModelDoesNotKeepFrames"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::pointsInto",
+      "subject": {
+        "kind": "function",
+        "name": "pointsInto"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_content_test.go::function::typingFrames",
+      "subject": {
+        "kind": "function",
+        "name": "typingFrames"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_content_test.go::test::TestRendererModelDoesNotKeepFrames",
+      "subject": {
+        "kind": "test",
+        "name": "TestRendererModelDoesNotKeepFrames"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/terminal_renderer_content_spec.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::TestChangedWideRowIsRepainted",
+      "subject": {
+        "kind": "function",
+        "name": "TestChangedWideRowIsRepainted"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::TestUnchangedWideRowsAreNotRepainted",
+      "subject": {
+        "kind": "function",
+        "name": "TestUnchangedWideRowsAreNotRepainted"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::renderRows",
+      "subject": {
+        "kind": "function",
+        "name": "renderRows"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::function::wideRows",
+      "subject": {
+        "kind": "function",
+        "name": "wideRows"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::test::TestChangedWideRowIsRepainted",
+      "subject": {
+        "kind": "test",
+        "name": "TestChangedWideRowIsRepainted"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/terminal_renderer_drift_spec.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
+      "id": "terminal_renderer_drift_test.go::test::TestUnchangedWideRowsAreNotRepainted",
+      "subject": {
+        "kind": "test",
+        "name": "TestUnchangedWideRowsAreNotRepainted"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/terminal_renderer_drift_spec.cr",
+          "scheme": "path"
+        }
+      ]
     },
     {
       "id": "terminal_renderer_hardscroll.go::method::TerminalRenderer.scrollBuffer",
@@ -21817,6 +22174,17 @@
       "subject": {
         "kind": "function",
         "name": "TestRendererNoWrapOnDriftLine"
+      },
+      "decision": {
+        "recorded_status": "missing"
+      },
+      "references": []
+    },
+    {
+      "id": "terminal_renderer_test.go::function::TestRendererPainted",
+      "subject": {
+        "kind": "function",
+        "name": "TestRendererPainted"
       },
       "decision": {
         "recorded_status": "missing"
@@ -22829,6 +23197,24 @@
         {
           "role": "implementation",
           "locator": "spec/terminal_renderer_resize_spec.cr",
+          "scheme": "path"
+        }
+      ]
+    },
+    {
+      "id": "terminal_renderer_test.go::test::TestRendererPainted",
+      "subject": {
+        "kind": "test",
+        "name": "TestRendererPainted"
+      },
+      "decision": {
+        "recorded_status": "ported",
+        "notes": "ported"
+      },
+      "references": [
+        {
+          "role": "implementation",
+          "locator": "spec/terminal_renderer_painted_spec.cr",
           "scheme": "path"
         }
       ]

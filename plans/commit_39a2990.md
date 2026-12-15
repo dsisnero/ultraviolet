@@ -5,12 +5,12 @@
 - **Target (vendored snapshot):** `charmbracelet/ultraviolet@39a2990`
   (2026-12-04, `feat(styled): report whether a line draws the same on its own (#246)`)
 - **Upstream delta:** 5 commits, 11 files, +824/−26 lines
-- **Status:** vendor updated; Crystal port not started
+- **Status:** ✅ complete — vendor refreshed and phases 1–5 ported
 
-The vendored tree is updated in the same commit as this plan. The Crystal
-implementation still tracks `8ecbcf0`; the phases below are the work needed to
-catch up. The `porting` ledger baseline is still at `8ecbcf0` and must be
-reconciled/exported after the implementation lands.
+The vendored tree was refreshed in `096676d`; the Crystal port landed in four
+feature commits (`2c1e81a`, `f69d41c`, `83eeee5`, `0069213`) and the ledger was
+reconciled/exported against `39a2990`. The Go conformance harness additions
+remain intentionally unported.
 
 ## Comparison recipe
 
@@ -125,11 +125,11 @@ and (unless last) leaves no style, hyperlink, or escape sequence open. The fast
 path skips plain printable ASCII and common CSI/hyperlink lines; other lines
 are fully parsed.
 
-Crystal mapping: `src/ultraviolet/styled.cr` (reuse existing escape parsing
-and width methods; the Go API takes `ansi.Method`; Crystal `WidthMethod` is a
-`Proc(String, Int32)` today, so map to the existing `Ansi::Method`/width
-abstraction or accept the current type consistently). Tests:
-`TestIndependentLine` and the randomized `TestIndependentLineDrawsTheSame`.
+Crystal mapping: `src/ultraviolet/styled.cr` — `Ultraviolet.independent_line`
+accepts both `WidthMethod` and `Ansi::Method`; `print_string` now walks the
+`Ansi` sequence decoder so `StyledString#draw` follows the same rules. Tests:
+`spec/styled_independent_line_spec.cr` ports `TestIndependentLine` and the
+randomized `TestIndependentLineDrawsTheSame`.
 
 ### 5. Conformance and CI tooling
 
@@ -143,33 +143,33 @@ reference cases for Phase 3.
 
 Each phase is one atomic `port:` commit satisfying `AGENTS.md`.
 
-### Phase 1 — Renderer owns cell content
+### Phase 1 — Renderer owns cell content ✅
 
 - Copy changed cell content out of frames in the screen model.
 - Add regression coverage mirroring `TestRendererModelDoesNotKeepFrames`.
 - Gates: `make format-check`, `make lint`, `make test`, `make inventory`.
 
-### Phase 2 — Skip unchanged drift rows
+### Phase 2 — Skip unchanged drift rows ✅
 
 - Add `line_unchanged?` and the `paint_line` early return.
 - Add `spec/terminal_renderer_resize_spec.cr` (or a new spec) coverage for
   unchanged/changed wide rows.
 - Gates as above.
 
-### Phase 3 — Renderer change reporting (`Painted`)
+### Phase 3 — Renderer change reporting (`Painted`) ✅
 
 - Add painted span tracking across renderer output paths and hardscroll.
 - Port `TestRendererPainted` and the `emit_range` threshold change.
 - Gates as above plus `make check-examples` / `make snapshot-examples` for
   renderer output changes.
 
-### Phase 4 — Styled line independence
+### Phase 4 — Styled line independence ✅
 
 - Port `IndependentLine` and `plainLine` against the Crystal parser helpers.
 - Port the deterministic cases and a bounded randomized equivalence spec.
 - Gates as above.
 
-### Phase 5 — Ledger, docs, and closeout
+### Phase 5 — Ledger, docs, and closeout ✅
 
 - Reconcile the `porting` ledger against `39a2990` and export
   `plans/inventory/go_baseline.json`.
@@ -177,3 +177,17 @@ Each phase is one atomic `port:` commit satisfying `AGENTS.md`.
 - Final gates: `make format-check`, `make lint`, `make test`, `make inventory`,
   `make parity`, `make check-examples`, `make snapshot-examples`,
   `make check-win32` (no win32 change), and `make test-linux` if available.
+
+## Result
+
+- **Ledger:** `plans/inventory/go_baseline.json` now holds 1,763 rows at
+  `39a2990` (1,022 curated scope IDs: the previous 1,014 plus 8 new
+  exported/test rows; 741 out-of-scope declarations stay `missing`).
+  `plans/inventory/go_scope.json` and `porting.json` carry the same 1,022 IDs.
+- **Reconciliation:** `plans/generated/parity/go/` regenerated at `39a2990`;
+  status `partial` (806 matched, 38 ambiguous, 717 unmapped source, 311
+  `missing_signature` diagnostics).
+- **Verified:** `make format-check`, `make lint` (58 files), `make test`
+  (492 examples), `make check-examples`, `make snapshot-examples`,
+  `make check-win32`, `make inventory` (1,763 rows, 1,022 in scope, 0
+  missing/stale/errors), and `make parity`.
