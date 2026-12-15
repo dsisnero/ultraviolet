@@ -109,9 +109,51 @@ module Ultraviolet
     @term_resized : Bool
     @damaged : Array(Bool)
 
+    ASCII_CONTENT = Array(String).new(128) do |i|
+      String.build(1) { |io| io << i.to_u8.chr }
+    end
+
+    # Returns s in memory of its own. A cell drawn from a styled string holds a
+    # substring of the whole frame, so a cell of the model of the screen that
+    # kept it would keep that frame alive for as long as the screen shows it.
+    def self.own_content(s : String) : String
+      if s.bytesize == 1 && s.byte_at(0) < 0x80
+        return ASCII_CONTENT[s.byte_at(0)]
+      end
+
+      String.new(s.to_slice)
+    end
+
+    # Copies src into dst, a line of the model of the screen, giving each cell
+    # whose content changed a copy of its own (see [own_content]). A cell whose
+    # content is unchanged keeps the copy it has.
+    def self.adopt_cells(dst : Line, src : Line, start : Int32 = 0) : Nil
+      limit = Math.min(dst.width, src.width)
+      i = Math.max(start, 0)
+      while i < limit
+        existing = dst.cells[i].content
+        cell = src.cells[i]
+        content = existing == cell.content ? existing : own_content(cell.content)
+        dst.cells[i] = Cell.new(content, cell.width, cell.style, cell.link)
+        i += 1
+      end
+    end
+
+    # Sets cell x of l, a line of the model of the screen, to c, with its
+    # content copied as [adopt_cells] does.
+    def self.adopt_cell(l : Line, x : Int32, c : Cell?) : Nil
+      l.set(x, c)
+      return unless x >= 0 && x < l.width
+
+      cell = l.cells[x]
+      content = own_content(cell.content)
+      l.cells[x] = Cell.new(content, cell.width, cell.style, cell.link)
+    end
+
     getter caps : Capabilities
     getter flags : TerminalFlags
     getter cur : CursorState
+    getter curbuf : RenderBuffer?
 
     def initialize(@writer : IO, env : Array(String) = [] of String)
       @profile = ColorProfile.detect(@writer, env)
@@ -590,7 +632,7 @@ module Ultraviolet
               if j >= 0
                 c = curline.at(j)
                 unless Ultraviolet.cell_equal?(c, blank)
-                  curline.set(j, blank)
+                  TerminalRenderer.adopt_cell(curline, j, blank)
                   force = true
                 end
               end
@@ -723,11 +765,7 @@ module Ultraviolet
       end
 
       if old_line && old_line.width == new_line.width
-        x = 0
-        while x < new_line.width
-          old_line.cells[x] = new_line.cells[x]
-          x += 1
-        end
+        TerminalRenderer.adopt_cells(old_line, new_line)
         x = clipped
         while x < width && x < old_line.width
           old_line.cells[x] = Cell.new
@@ -813,7 +851,7 @@ module Ultraviolet
             end
 
             while first_cell < n_first
-              old_line.set(first_cell, blank)
+              TerminalRenderer.adopt_cell(old_line, first_cell, blank)
               first_cell += 1
             end
           end
@@ -1262,11 +1300,9 @@ module Ultraviolet
     end
 
     private def copy_line(old_line : Line, new_line : Line, start : Int32) : Nil
-      idx = start
-      while idx < new_line.width && idx < old_line.width
-        old_line.cells[idx] = new_line.cells[idx]
-        idx += 1
-      end
+      return if start >= old_line.width || start >= new_line.width
+
+      TerminalRenderer.adopt_cells(old_line, new_line, start)
     end
 
     private def not_local(cols : Int32, fx : Int32, fy : Int32, tx : Int32, ty : Int32) : Bool
