@@ -10,21 +10,16 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
 
 - **Active plan:** none — [Vendor refresh `8ecbcf0` → `39a2990`](commit_39a2990.md)
   is complete. The vendor tree and Crystal behavior both track `39a2990`.
-- **Current focus:** push the locally landed `v1.1.14` release (`main` + tag)
-  and finish its dependent updates once GitHub is reachable. The repository is
-  prepared locally; every remaining step needs network access.
+- **Current focus:** `v1.1.14` is pushed and its dependents are updated; only
+  the fresh-consumer install check remains, and it needs network access. Then
+  watch for upstream commits after `39a2990`.
 - **Next up (priority order):**
-  1. **Push and finish the `v1.1.14` release.** Local `main` now carries the
-     former `fix/image-encoding-iterm-predicate` work and the
-     `chore(release): v1.1.14` commit, tagged locally as annotated `v1.1.14`.
-     Both push attempts from this environment fail before networking: DNS
-     cannot resolve `github.com`, and SSH also reports
-     `No user exists for uid 501`. From a working shell, push `main` and the
-     tags (`git push origin main --follow-tags`; `v1.1.13` is a lightweight
-     tag, so push it explicitly if it is not already on origin), then run
-     `make update_dependents` and the fresh-consumer `shards install` check.
+  1. **Finish `v1.1.14` release verification.** From a networked shell run the
+     fresh-consumer `shards install` check from `AGENTS.md#releasing` (its
+     `shard.lock` should resolve `ultraviolet` `1.1.14`). This environment
+     cannot resolve `github.com`, so that check could not run here.
   2. **Next upstream refresh:** watch `charmbracelet/ultraviolet` for commits
-     after `39a2990`, refresh `vendor/ultraviolet/`, and add
+     after `39a2990`, refresh `vendor/ultraviolet/`, port tests-first, and add
      `plans/commit_<sha>.md`.
 - **Tooling note:** if the `porting-parity` resolver cannot reach GitHub, use
   the cached binary directly:
@@ -33,12 +28,16 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
 - **Vendored snapshot:** `39a2990` (2026-12-04,
   `feat(styled): report whether a line draws the same on its own (#246)`),
   ported in full. Previous ported behavior: `8ecbcf0` (2026-11-19).
-- **Release state:** `v1.1.14` release commit and annotated tag exist locally
-  on `main`; `shard.yml` matches the tag. Push and `make update_dependents` are
-  pending network access. `v1.1.13` is tagged at `9344f6f` (the image-encoding
-  predicate fix), and `v1.1.14` carries the `porting-parity` ledger adoption
-  (`4551726`) and the full `39a2990` refresh (`096676d`, `2c1e81a`, `f69d41c`,
-  `83eeee5`, `0069213`, `b58e9be`, `a1f4d2e`).
+- **Release state:** `v1.1.14` tagged at `bc7eac0` and pushed; `shard.yml`
+  matches it, all five sibling locks moved to `1.1.14` with
+  `make update_dependents`, and their installed `lib/ultraviolet` reports
+  `1.1.14`. Sibling suites pass against it: `lipgloss` (232 examples),
+  `bubbletea.cr` (214), and `bubbles` (360, 4 pending). The fresh-consumer
+  install check is still pending a networked
+  shell. `v1.1.13` is tagged at `9344f6f` (the image-encoding predicate fix),
+  and `v1.1.14` carries the `porting-parity` ledger adoption (`4551726`) and
+  the full `39a2990` refresh (`096676d`, `2c1e81a`, `f69d41c`, `83eeee5`,
+  `0069213`, `b58e9be`, `a1f4d2e`).
 - **Chunk status:** `39a2990` refresh complete — renderer cell-content
   ownership, unchanged-drift-row skipping, `TerminalRenderer#painted` change
   reporting (including hardscroll), and `Ultraviolet.independent_line` plus the
