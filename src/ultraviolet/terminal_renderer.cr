@@ -704,12 +704,36 @@ module Ultraviolet
       false
     end
 
+    # Reports whether two lines hold the same cells.
+    private def line_unchanged?(a : Line, b : Line) : Bool
+      return false if a.width != b.width
+
+      i = 0
+      while i < a.width
+        return false unless Ultraviolet.cell_equal?(a.at(i), b.at(i))
+        i += 1
+      end
+      true
+    end
+
+    private def unchanged_drift_row?(old_line : Line?, new_line : Line, y : Int32, drift : Bool, force : Bool) : Bool
+      return false if force || !drift || (y < @damaged.size && @damaged[y])
+      return false unless old_line
+
+      line_unchanged?(old_line, new_line)
+    end
+
     private def paint_line(newbuf : RenderBuffer, y : Int32, force : Bool) : Nil
       old_line = @curbuf.try &.line(y)
       new_line = newbuf.line_at(y)
       drift = (old_line ? TerminalRenderer.line_has_drift(@method, old_line) : false) ||
               TerminalRenderer.line_has_drift(@method, new_line)
       mark_drift(y, newbuf.height, drift)
+      # A drift-prone row is repainted rather than diffed, but one that matches
+      # the model and that this render did not disturb is already on screen as
+      # is. Without this, every touched row holding a wide cell is rewritten on
+      # every frame.
+      return if unchanged_drift_row?(old_line, new_line, y, drift, force)
 
       if drift && (@flags & TerminalFlags::GraphemeWidth) != TerminalFlags::GraphemeWidth
         @no_wrap_line = true
