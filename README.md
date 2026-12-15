@@ -2,8 +2,8 @@
 
 Crystal port of Charm's [Ultraviolet](https://github.com/charmbracelet/ultraviolet) terminal UI library. The upstream Go implementation is vendored at `vendor/ultraviolet/` for behavioral reference.
 
-Vendored Go source: `8ecbcf0`, which the port tracks in full; the refresh
-record is [plans/commit_8ecbcf0.md](plans/commit_8ecbcf0.md).
+Vendored Go source: `39a2990`; the Crystal port is catching up from `8ecbcf0`.
+Refresh record: [plans/commit_39a2990.md](plans/commit_39a2990.md).
 [See parity plan](plans/parity.md) and [changelog](CHANGELOG.md).
 
 ## Installation
@@ -170,6 +170,7 @@ See [plans/parity.md](plans/parity.md) for the recorded divergence.
 - [PR Workflow](docs/pr-workflow.md) — branch, gates, and review checklist
 - [Parity Plan](plans/parity.md) — feature status, resume point, and remaining work
 - [Vendor Refresh 8ecbcf0](plans/commit_8ecbcf0.md) — completed record of the `6b8d4ba` → `8ecbcf0` refresh
+- [Vendor Refresh 39a2990](plans/commit_39a2990.md) — active `8ecbcf0` → `39a2990` refresh plan
 - [Vendor Update 6b8d4ba](plans/update-vendor-6b8d4ba.md) — completed checklist for the previous delta
 - [Conformance Assessment](plans/conformance-assessment.md) — decision on the optional Go conformance harness
 - [Tutorial](docs/TUTORIAL.md) — building a terminal application with Ultraviolet

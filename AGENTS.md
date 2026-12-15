@@ -7,8 +7,8 @@
 
 Crystal port of Charm's ultraviolet (Go) from
 [charmbracelet/ultraviolet](https://github.com/charmbracelet/ultraviolet),
-vendored at `vendor/ultraviolet/` (commit `8ecbcf0`, behavior fully ported;
-refresh record in [plans/commit_8ecbcf0.md](plans/commit_8ecbcf0.md)).
+vendored at `vendor/ultraviolet/` (commit `39a2990`; port pending,
+refresh record in [plans/commit_39a2990.md](plans/commit_39a2990.md)).
 
 ## Commands
 
@@ -214,7 +214,7 @@ must be committed as **one** atomic commit before starting the next feature:
 ### Commit message
 
 Start with `port:` and a one-line feature name, then bullets for what changed,
-then the upstream revision (`charmbracelet/ultraviolet 8ecbcf0`). Include
+then the upstream revision (`charmbracelet/ultraviolet 39a2990`). Include
 new/changed files, divergences, and the gate results so a new session can
 resume from the commit alone.
 

@@ -6,104 +6,44 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
 
 ## Where we are
 
-- **Active plan:** none open. Features closed in this stretch: a Device
-  Attributes reply now survives the scanner instead of raising `TypeCastError`
-  (below); the decoder golden now covers keys and protocol families and six
-  decode divergences are fixed (below), input decoding is Go-faithful and linear,
-  bracketed paste is amortised and no longer
-  truncates, and the two verification TODOs in `event_scanner.cr` are settled —
-  win32 input decoding goes through the shared ANSI parser and grapheme release
-  encoding leads with the buffer's first rune, both matching a Go oracle;
-  before that, `v1.1.6` made `Terminal` a facade over a `TerminalScreen` and
-  `v1.1.7` made style colours keep their kind. **`src/` now carries no
-  non-upstream TODO**; every remaining one is open upstream too.
-- **Next up** (priority order), details below under *Closed* sections:
-  1. **Release follow-through:** `v1.1.12` carries the DA1/DA2 scanner fix; once
-     `make update_dependents` has moved the siblings, `bubbletea.cr` can drop
-     its `read_until_da1` raw-byte workaround in `src/tea/tty.cr` and drain the
-     reply from `StreamEvents` like Go's `drainQueryReplies`.
-  2. **Optional:** re-run `make parity` and review
-     `"$PORTING_BIN" worklist --config porting.json` (the porting ledger was
-     adopted 2026-12-14; the 1,014 curated rows are ported and typed
-     reconciliation reports `partial`). Nothing is known to be missing against
-     `8ecbcf0`.
-  3. **Optional:** upstream the Crystal stdlib finding in the paste section
-     below (`String.new(bytes, invalid: :skip)` loses a byte per kilobyte on
-     1.22.3) to crystal-lang/crystal as an issue with the reproduction. This
-     port no longer calls it, so nothing is blocked.
-  4. **Watch upstream.** `git ls-remote
-     https://github.com/charmbracelet/ultraviolet refs/heads/main` — still
-     `8ecbcf0` as of 2026-11-24 (seventh check, after `d9728b6` and `ab56604`).
-     If it moves, run a refresh: clone, diff `<old>..<new>`, write
-     `plans/commit_<new>.md`, bump `vendor/`, then port in feature-sized phases
-     ([recipe](commit_8ecbcf0.md)).
-- **Vendored snapshot:** `8ecbcf0` (2026-11-19, `fix: use layout's own key`),
-  fully ported. Upstream publishes no tags, so refreshes are commit-based;
-  this port nonetheless tags its own releases, because that is the only thing
-  `shards` resolves. Policy: patch bumps on the `1.1` line (`1.1.2`, `1.1.3`, …)
-  until upstream cuts a tag at `1.2` or above, then follow upstream's numbers.
-  See the Versioning section in `CHANGELOG.md`.
-- **Release state:** `v1.1.12` tagged and pushed; `shard.yml` matches it. It
-  carries the DA1/DA2 scanner fix, which is what lets `bubbletea.cr` drop its
-  `read_until_da1` raw-byte workaround. `v1.1.11` was tagged at `1302012`; all five
-  siblings moved to `1.1.11` with `make update_dependents`, and a
-  fresh consumer resolves `1.1.11` (with the `ansi` commit it was tested
-  against) and reports `KeyBackspace == 127`, the corrected modifier codes, and
-  `string_width_wc("स्ते") == 2`. `v1.1.10` (style pens via parser params) was
-  tagged at `fc2fac7` and `v1.1.9` at `0318ec6`; `v1.1.8` at `81ff5f3`,
-  `v1.1.7` at `789880c`, `v1.1.6` at `f47e115`, `v1.1.5` at `7fda004`, `v1.1.4`
-  at `2fab221`, and `v1.1.3` at `c36ff37`. Sibling repos refresh with `make
-  update_dependents` after each tag push; it also re-resolves this manifest's own
-  `dependencies:` in each dependent, because `shards update <name>` only
-  refreshes the names it is given (a dependent keeping a stale `ansi` once failed
-  to compile with `undefined constant Ansi::Grapheme`).
-- **Decided: `PollReader` is wired into `Terminal`** (was item 2). Go builds a
-  poll reader in `Terminal.start` (`vendor/ultraviolet/terminal.go:188`);
-  Crystal's `Terminal` now does the same in `start_input` instead of wrapping
-  `@in` in `CancelReader`, which woke from `EAGAIN` with `sleep 5.milliseconds`
-  (input latency and idle wakeups quantized by that sleep). `stop_input`
-  cancels and then closes the reader, as Go's `Stop` does. `Poll` is a
-  different matter: **Go's `Terminal` never calls it**, so the input path never
-  waits for readiness at all. The acceptance criterion — no raw wait reachable
-  from a fiber — is met outright: the fd readers poll through the event loop
-  after `b318a4f`, so `poll` is fiber-safe and another fiber can cancel it.
-  `make test`, `make test-linux`, and `check-win32` are green.
-- **Chunk status:** `8ecbcf0` refresh complete (phases 1–4); symbol inventory
-  unchanged across the delta (819 APIs, 196 tests, no ledger row changes).
-  Inline renderer re-aligned with `8ecbcf0` after the stale-fixture
-  investigation (see current focus); no new symbols, so the ledger is unchanged.
-  The parity ledger now lives in the `porting` SQLite workflow (see *Closed:
-  porting-parity ledger adoption* below): 1,014 curated rows ported (954
-  behavior ports plus 60 documented intentional divergences) and 719 discovered
-  declarations outside the curated scope remain `missing`.
-- **Last code feature commit:** `01dd5aa` (`port: cover keys and protocol
-  families in the decoder golden`); before it, `2e1c33d` decoded UTF-8 input like
-  Go, `033367a` amortised the paste buffer, `beaa488` fixed win32 input decoding and key-up grapheme encoding,
-  `6c39f53` kept a style colour's kind, `a075174` gave `Terminal` Go's
-  `TerminalScreen` facade, `29bca5d` is the two-buffer renderer model and
-  `9ebee98` the behavior change it restructures.
+- **Active plan:** [Vendor refresh `8ecbcf0` → `39a2990`](commit_39a2990.md).
+  The vendor tree is refreshed to `39a2990`; the Crystal port is still at
+  `8ecbcf0` and the five phases in that plan are pending.
+- **Current focus:** port the `39a2990` delta. The upstream changes are renderer
+  cell-content ownership, unchanged-drift-row skipping, `TerminalRenderer.Painted`
+  change reporting (including hardscroll), and styled `IndependentLine`; the
+  conformance/CI additions are Go-only tooling reference.
+- **Next up (priority order):**
+  1. **Phase 1 — Renderer owns cell content** (`ownContent` / `adoptCells`).
+  2. **Phase 2 — Skip unchanged drift rows** (`paintLine` early return).
+  3. **Phase 3 — `Painted` change reporting** across renderer and hardscroll.
+  4. **Phase 4 — Styled line independence** (`IndependentLine` / `plainLine`).
+  5. **Phase 5 — Ledger/docs closeout:** reconcile the `porting` ledger against
+     `39a2990`, export `plans/inventory/go_baseline.json`, and update docs.
+  6. After the port, re-run gates and follow the release procedure for the next
+     patch release.
+- **Vendored snapshot:** `39a2990` (2026-12-04,
+  `feat(styled): report whether a line draws the same on its own (#246)`).
+  Previous ported behavior: `8ecbcf0` (2026-11-19).
+- **Release state:** `v1.1.13` tagged at `9344f6f`; `shard.yml` version matches
+  the tag. `4551726` adopted the `porting-parity` ledger workflow after that
+  tag. The next release after this refresh is `v1.1.14`.
+- **Chunk status:** `8ecbcf0` port complete; `39a2990` vendor refresh complete,
+  Crystal port phases 1–5 pending. The `porting` baseline still reflects
+  `8ecbcf0` and will be reconciled in Phase 5.
+- **Last code feature commit:** `9344f6f` (`fix(image): use the ITerm predicate
+  generated by the enum`); `4551726` is the porting-ledger adoption commit.
 - **Examples:** every file under `vendor/ultraviolet/examples/` has a
-  counterpart in `examples/`. `make check-examples` runs in CI and example
-  binaries declare `src/**/*.cr` as prerequisites, so they cannot rot again the
-  way four of them had (they no longer compiled, and nothing noticed).
-- **Gates:** porting-parity adoption verified 2026-12-14 with
-  `make format-check`, `make lint` (58 files), `make test` (485 examples),
-  `make inventory` (porting audit: 1,733 rows, 1,014 in scope, 0 missing/stale/
-  errors, 1 out-of-scope warning) and `make parity` (inventory + audit + typed
-  reconcile). The last full gate run (2026-11-24, with the win32, paste and
-  decoder fixes and `ansi` 4b19c7b) also passed `make check-examples`,
-  `make snapshot-examples` (12 goldens), `make check-inline-fixture`,
-  `make check-win32`, `make test-linux` (481 examples in the container) and
-  `make parity-examples` (11 compared, 0 differing, raw bytes).
-  `../bubbletea.cr`
-  (165 examples), `../lipgloss` (208 examples) and `../bubbles` (355 examples)
-  pass on the `v1.1.8` tag, and `make update_dependents` moves all five sibling
-  checkouts onto it. The `panic` capture used to be timing-sensitive; the harness now gives
-  it a window longer than its tick period and cuts the language-specific report,
-  so it is deterministic.
+  counterpart in `examples/`; `make check-examples` and
+  `make snapshot-examples` pass.
+- **Gates (last verified 2026-12-14, after the vendor refresh and before the
+  port):** `make format-check`, `make lint` (58 files), `make test` (485
+  examples), `make check-examples` pass. `make inventory` / `make parity` are
+  the `porting-parity` skill gates; the skill is not installed in this
+  environment yet (`resolve.sh` missing), so they must be run once available.
 
-> **Synced to:** `8ecbcf0` (vendored snapshot; Crystal behavior tracks it in
-> full).
+> **Synced to:** vendor `39a2990`; Crystal behavior tracks `8ecbcf0` pending the
+> phases in [commit_39a2990.md](commit_39a2990.md).
 
 ### Closed: porting-parity ledger adoption
 
@@ -742,6 +682,7 @@ One file per upstream commit range; the current one is also the active plan.
 |------|-------|--------|
 | [update-vendor-6b8d4ba.md](update-vendor-6b8d4ba.md) | `7cc6674` → `6b8d4ba` | ✅ complete |
 | [commit_8ecbcf0.md](commit_8ecbcf0.md) | `6b8d4ba` → `8ecbcf0` | ✅ complete |
+| [commit_39a2990.md](commit_39a2990.md) | `8ecbcf0` → `39a2990` | 🔄 vendor updated, port pending |
 
 ## Feature phases
 
@@ -762,6 +703,7 @@ refresh, tracked in [commit_8ecbcf0.md](commit_8ecbcf0.md).
 | 8 | Inventory triage | ✅ | 954 ported, 61 intentional divergences, 0 missing |
 | 9 | Conformance harness assessment | ✅ | [Decision: not ported](conformance-assessment.md) |
 | 10 | Vendor refresh `6b8d4ba` → `8ecbcf0` | ✅ | [Plan](commit_8ecbcf0.md) — `5d41995`, `e01962d`, `c9f8872`, `f01d432` |
+| 11 | Vendor refresh `8ecbcf0` → `39a2990` | 🔄 | [Plan](commit_39a2990.md) — vendor updated, 5 phases pending |
 
 ## Status overview
 
