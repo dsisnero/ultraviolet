@@ -10,15 +10,11 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
 
 - **Active plan:** none — [Vendor refresh `8ecbcf0` → `39a2990`](commit_39a2990.md)
   is complete. The vendor tree and Crystal behavior both track `39a2990`.
-- **Current focus:** `v1.1.14` is pushed and its dependents are updated; only
-  the fresh-consumer install check remains, and it needs network access. Then
-  watch for upstream commits after `39a2990`.
+- **Current focus:** `v1.1.14` is released, pushed, and verified against its
+  dependents and a fresh consumer. Waiting for upstream commits after
+  `39a2990`; upstream `main` is still at `39a2990` (checked 2026-12-14).
 - **Next up (priority order):**
-  1. **Finish `v1.1.14` release verification.** From a networked shell run the
-     fresh-consumer `shards install` check from `AGENTS.md#releasing` (its
-     `shard.lock` should resolve `ultraviolet` `1.1.14`). This environment
-     cannot resolve `github.com`, so that check could not run here.
-  2. **Next upstream refresh:** watch `charmbracelet/ultraviolet` for commits
+  1. **Next upstream refresh:** watch `charmbracelet/ultraviolet` for commits
      after `39a2990`, refresh `vendor/ultraviolet/`, port tests-first, and add
      `plans/commit_<sha>.md`.
 - **Tooling note:** if the `porting-parity` resolver cannot reach GitHub, use
@@ -32,9 +28,11 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
   matches it, all five sibling locks moved to `1.1.14` with
   `make update_dependents`, and their installed `lib/ultraviolet` reports
   `1.1.14`. Sibling suites pass against it: `lipgloss` (232 examples),
-  `bubbletea.cr` (214), and `bubbles` (360, 4 pending). The fresh-consumer
-  install check is still pending a networked
-  shell. `v1.1.13` is tagged at `9344f6f` (the image-encoding predicate fix),
+  `bubbletea.cr` (214), and `bubbles` (360, 4 pending). A fresh consumer
+  resolves `bubbletea` `2.1.2` and `ultraviolet` `1.1.14` (verified with
+  `shards install --skip-postinstall`, as `textseg`'s postinstall fetches from
+  `unicode.org`). `v1.1.13` is tagged at `9344f6f` (the image-encoding
+  predicate fix),
   and `v1.1.14` carries the `porting-parity` ledger adoption (`4551726`) and
   the full `39a2990` refresh (`096676d`, `2c1e81a`, `f69d41c`, `83eeee5`,
   `0069213`, `b58e9be`, `a1f4d2e`).
