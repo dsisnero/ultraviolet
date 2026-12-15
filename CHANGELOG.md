@@ -20,6 +20,53 @@ adopts that version number and follows upstream's releases from then on
 a mismatch lets `shard.lock` record a version that no tag provides, which
 breaks dependents on their next update.
 
+## [1.1.14] - 2026-12-14
+
+Vendored upstream: `39a2990`. Scope: the `8ecbcf0` → `39a2990` vendor refresh
+plus the `porting-parity` ledger migration.
+
+### Added
+
+- **`TerminalRenderer#painted(area)` reports every cell a render changes.**
+  A per-row span record tracks cells written, erased, shifted, or scrolled
+  (including hard-scroll rows), so an application can preserve content painted
+  over cells the renderer left alone. The range threshold in `emit_range` now
+  skips unchanged runs when moving the cursor is cheaper (`same > inline`).
+- **`Ultraviolet.independent_line`** reports whether a styled line draws the
+  same on its own, with `WidthMethod` and `Ansi::Method` overloads.
+  `StyledString#print_string` now walks the `Ansi` sequence decoder so `draw`
+  and line independence agree on malformed CSI and combining marks.
+
+### Changed
+
+- **The renderer model owns cell content from styled frames.** Cells copied
+  into the screen model clone changed content (reusing ASCII singletons), so a
+  cell left on screen no longer keeps the whole frame alive.
+- **Unchanged drift rows are skipped instead of repainted every frame.**
+  `paint_line` returns early when a drift-prone row is untouched and equal to
+  the new buffer, unless the row is damaged or forced.
+- **The parity ledger now uses the `porting-parity` workflow.** The curated
+  TSV ledgers and old wrapper scripts were replaced by a SQLite-backed
+  `porting` store, the committed `plans/inventory/go_baseline.json` export
+  (1,763 rows, 1,022 in curated scope, 0 missing/stale/errors), and typed
+  source/target snapshots under `plans/generated/parity/go/`. `make inventory`
+  and `make parity` run the new audit and reconciliation gates.
+- Example goldens for `layout`, `splits`, and `widths` were refreshed for the
+  `put_range` cursor-movement threshold.
+
+The upstream Go conformance harness additions remain Go-only tooling
+(documented divergence).
+
+## [1.1.13] - 2026-12-13
+
+Vendored upstream: `8ecbcf0`. Scope: one image-encoding predicate fix.
+
+### Fixed
+
+- **`ImageEncoding#to_s` compiles for `ITerm`.** The enum generates `i_term?`,
+  not `iterm?`; the renderer used the wrong predicate, so `to_s` failed to
+  compile when reached. A focused spec pins the enum predicate.
+
 ## [1.1.12] - 2026-11-28
 
 Vendored upstream: `8ecbcf0`. Scope: one scanner type-test fix.
