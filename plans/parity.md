@@ -22,10 +22,11 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
      `make update_dependents` has moved the siblings, `bubbletea.cr` can drop
      its `read_until_da1` raw-byte workaround in `src/tea/tty.cr` and drain the
      reply from `StreamEvents` like Go's `drainQueryReplies`.
-  2. **Optional:** re-run `./scripts/verify_parity_adversarial.sh .
-     vendor/ultraviolet` (last run 2026-11-24, with `ansi` `4b19c7b`: 819 APIs /
-     196 tests clean, plan complete, 481 specs green, upstream `go test ./...`
-     green, tree untouched). Nothing is known to be missing against `8ecbcf0`.
+  2. **Optional:** re-run `make parity` and review
+     `"$PORTING_BIN" worklist --config porting.json` (the porting ledger was
+     adopted 2026-12-14; the 1,014 curated rows are ported and typed
+     reconciliation reports `partial`). Nothing is known to be missing against
+     `8ecbcf0`.
   3. **Optional:** upstream the Crystal stdlib finding in the paste section
      below (`String.new(bytes, invalid: :skip)` loses a byte per kilobyte on
      1.22.3) to crystal-lang/crystal as an issue with the reproduction. This
@@ -71,6 +72,10 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
   unchanged across the delta (819 APIs, 196 tests, no ledger row changes).
   Inline renderer re-aligned with `8ecbcf0` after the stale-fixture
   investigation (see current focus); no new symbols, so the ledger is unchanged.
+  The parity ledger now lives in the `porting` SQLite workflow (see *Closed:
+  porting-parity ledger adoption* below): 1,014 curated rows ported (954
+  behavior ports plus 60 documented intentional divergences) and 719 discovered
+  declarations outside the curated scope remain `missing`.
 - **Last code feature commit:** `01dd5aa` (`port: cover keys and protocol
   families in the decoder golden`); before it, `2e1c33d` decoded UTF-8 input like
   Go, `033367a` amortised the paste buffer, `beaa488` fixed win32 input decoding and key-up grapheme encoding,
@@ -81,15 +86,16 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
   counterpart in `examples/`. `make check-examples` runs in CI and example
   binaries declare `src/**/*.cr` as prerequisites, so they cannot rot again the
   way four of them had (they no longer compiled, and nothing noticed).
-- **Gates (last verified 2026-11-24, with the win32, paste and decoder fixes
-  and `ansi` 4b19c7b):**
-  `make format-check`, `make lint` (58 files), `make test` (481 examples),
-  `make inventory` (819 items), `make parity` (819 APIs / 196 tests, backend
-  `regex`), `make check-examples`, `make snapshot-examples` (12 goldens),
-  `make check-inline-fixture`, `make check-win32`, `make test-linux` (481
-  examples in the container), and `make parity-examples` (11 compared, 0
-  differing, raw bytes) pass, as does
-  `./scripts/verify_parity_adversarial.sh . vendor/ultraviolet`. `../bubbletea.cr`
+- **Gates:** porting-parity adoption verified 2026-12-14 with
+  `make format-check`, `make lint` (58 files), `make test` (485 examples),
+  `make inventory` (porting audit: 1,733 rows, 1,014 in scope, 0 missing/stale/
+  errors, 1 out-of-scope warning) and `make parity` (inventory + audit + typed
+  reconcile). The last full gate run (2026-11-24, with the win32, paste and
+  decoder fixes and `ansi` 4b19c7b) also passed `make check-examples`,
+  `make snapshot-examples` (12 goldens), `make check-inline-fixture`,
+  `make check-win32`, `make test-linux` (481 examples in the container) and
+  `make parity-examples` (11 compared, 0 differing, raw bytes).
+  `../bubbletea.cr`
   (165 examples), `../lipgloss` (208 examples) and `../bubbles` (355 examples)
   pass on the `v1.1.8` tag, and `make update_dependents` moves all five sibling
   checkouts onto it. The `panic` capture used to be timing-sensitive; the harness now gives
@@ -98,6 +104,41 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `8ecbcf0`).
 
 > **Synced to:** `8ecbcf0` (vendored snapshot; Crystal behavior tracks it in
 > full).
+
+### Closed: porting-parity ledger adoption
+
+The curated TSV ledger and the old cross-language-crystal-parity wrappers were
+retired in favour of the `porting-parity` skill's `porting` CLI, SQLite store
+and typed reconciliation workflow.
+
+- `porting.json` configures `vendor/ultraviolet` → `.`, the ignored SQLite
+  store at `plans/project/`, and the curated planning scope (1,014 IDs, also
+  kept in `plans/inventory/go_scope.json`).
+- `plans/inventory/go_baseline.json` is the committed seed/export at upstream
+  `8ecbcf0`: 1,733 discovered Go declarations, including 196 tests. Of these,
+  1,014 curated rows are `ported` and 719 out-of-scope declarations remain
+  `missing` (audit reports them as one out-of-scope warning).
+- Legacy IDs were normalized to canonical kinds (`func`→`function`,
+  `struct`→`type`, `const`→`constant`, Go interfaces→`interface`) and typed
+  names (generic receiver methods `V].Add`/`V].Get` → `LRU.Add`/`LRU.Get`).
+  The 60 legacy `intentional_divergence` rows (excluding the one dropped row)
+  were mapped to `ported` with a `documentation` reference
+  (`plans/parity.md`, or `plans/conformance-assessment.md` for conformance
+  tooling) and an `intentional divergence:` notes prefix. The undiscoverable
+  function-local example type `examples/advanced/splits/main.go::struct::Named`
+  was dropped from the tracked scope.
+- `plans/generated/parity/go/` holds the typed source/target declaration
+  snapshots and `report.json`; `reconcile --typed --include-tests` reports
+  `partial` (796 matched, 37 ambiguous, 704 unmapped source, 311
+  `missing_signature` diagnostics).
+- Old TSV ledgers and wrapper/generator scripts were removed. `make inventory`
+  runs `porting audit --language go --include-tests`; `make parity` runs
+  `porting inventory`, audit and typed reconcile.
+
+**Verified:** `make inventory` (porting audit: 1,733 rows, 1,014 discovered in
+scope, 0 missing, 0 stale, 0 errors, 1 out-of-scope warning), `make parity`
+(inventory + audit + reconcile), `make format-check`, `make lint` (58 files) and
+`make test` (485 examples).
 
 ### Closed: a Device Attributes reply survives the scanner
 
@@ -500,8 +541,8 @@ quit at 1.2 s. Five runs were byte-identical.
    example harnesses (`parity-examples`, `snapshot-examples`,
    `check-inline-fixture`) need the example binaries: `make build-examples`
    first, or use the make targets that depend on them.
-3. `make inventory` / `make parity` forward to the locally installed
-   `cross-language-crystal-parity` skill — they do **not** run in CI.
+3. `make inventory` / `make parity` use the locally installed `porting-parity`
+   skill and `porting` CLI — they do **not** run in CI.
 4. After tagging, run `make update_dependents` and confirm the sibling locks
    moved; the release procedure is in [Releasing](../AGENTS.md#releasing).
 5. Environment quirks (exFAT AppleDouble sidecars, git exec bits) are in
@@ -823,6 +864,7 @@ Revisit when upstream addresses these TODOs or publishes a new vendor snapshot.
 - Do not weaken upstream tests or fixtures to make Crystal look green.
 - Preserve behaviorally important internal data structures.
 - Run `make format-check`, `make lint`, and `make test` after each phase.
-- Update `go_port_inventory.tsv` rows as features close.
+- Update `porting` ledger rows as features close, then export
+  `plans/inventory/go_baseline.json`.
 - Keep phase scopes feature-sized; do not promote aliases or one-off fixes to
   their own phase.

@@ -1,4 +1,4 @@
-.PHONY: build install update update_dependents spec test test-file lint format format-check docs build-examples check-examples smoke-examples snapshot-examples snapshot-update parity-examples decode-golden inline-golden check-win32 check-inline-fixture inventory check-go-source-parity check-go-test-parity parity strip-sidecars clean benchmark run-example help
+.PHONY: build install update update_dependents spec test test-file lint format format-check docs build-examples check-examples smoke-examples snapshot-examples snapshot-update parity-examples decode-golden inline-golden check-win32 check-inline-fixture inventory reconcile parity strip-sidecars clean benchmark run-example help
 .PHONY: container-info container-build test-linux container-dev container-clean
 
 # Local Linux testing in a container. Apple `container` is preferred on macOS,
@@ -139,19 +139,44 @@ test-file:
 lint: strip-sidecars
 	ameba src spec
 
-# Curated parity ledger gate: every pinned Go symbol has a row and every
-# crystal_refs file still exists. Forwards to the installed parity skill.
+# Parity gates use the porting CLI from the installed porting-parity skill.
+# Set PORTING_BIN to use a specific verified binary; otherwise make resolves
+# the newest release through the skill's resolver.
+PORTING_SKILL_DIR ?= $(HOME)/.agents/skills/porting-parity
+PORTING_BIN ?= $(shell sh "$(PORTING_SKILL_DIR)/scripts/resolve.sh" 2>/dev/null)
+PORTING_CONFIG ?= porting.json
+
+# Curated ledger gate: every scoped Go symbol has a row, every reference
+# exists, and no scoped row is stale.
 inventory:
-	./scripts/check_go_port_inventory.sh
+	@set -e; bin="$(PORTING_BIN)"; \
+	if [ -z "$$bin" ]; then \
+		echo "PORTING_BIN not set; export PORTING_BIN=\"$$(sh \"$(PORTING_SKILL_DIR)/scripts/resolve.sh\")\"" >&2; \
+		exit 1; \
+	fi; \
+	"$$bin" audit --config $(PORTING_CONFIG) --language go --include-tests
 
-check-go-test-parity:
-	./scripts/check_go_test_parity.sh
+# Refresh the typed declaration snapshots and reconciliation report.
+reconcile:
+	@set -e; bin="$(PORTING_BIN)"; \
+	if [ -z "$$bin" ]; then \
+		echo "PORTING_BIN not set; export PORTING_BIN=\"$$(sh \"$(PORTING_SKILL_DIR)/scripts/resolve.sh\")\"" >&2; \
+		exit 1; \
+	fi; \
+	"$$bin" reconcile --typed --config $(PORTING_CONFIG) --source-language go --target-include src --include-tests >/dev/null; \
+	echo "reconcile: snapshots and report refreshed"
 
-check-go-source-parity:
-	./scripts/check_go_source_parity.sh
-
-# All parity gates (inventory + generated manifests)
-parity: inventory check-go-source-parity check-go-test-parity
+# All parity gates: ledger read, audit, and typed reconciliation.
+parity:
+	@set -e; bin="$(PORTING_BIN)"; \
+	if [ -z "$$bin" ]; then \
+		echo "PORTING_BIN not set; export PORTING_BIN=\"$$(sh \"$(PORTING_SKILL_DIR)/scripts/resolve.sh\")\"" >&2; \
+		exit 1; \
+	fi; \
+	"$$bin" inventory --config $(PORTING_CONFIG) >/dev/null; \
+	"$$bin" audit --config $(PORTING_CONFIG) --language go --include-tests; \
+	"$$bin" reconcile --typed --config $(PORTING_CONFIG) --source-language go --target-include src --include-tests >/dev/null; \
+	echo "parity: inventory, audit and reconcile passed"
 
 # Format project Crystal files
 format: strip-sidecars

@@ -18,8 +18,8 @@ make update     # shards update
 make format     # crystal tool format src spec
 make lint       # ameba src spec
 make test       # crystal spec
-make inventory   # curated parity ledger gate (installed skill scripts)
-make parity      # inventory + both generated parity manifests
+make inventory   # porting audit gate for the curated Go ledger
+make parity      # porting inventory + audit + typed reconcile
 make check-win32 # type-check the Win32 console readers (cross-target)
 make update_dependents # move sibling dependents onto the newest pushed tag
 make clean       # remove temp/, .crystal-cache/, examples, and build artifacts
@@ -51,7 +51,8 @@ generated example binaries. `lint`, `format`, and `test` strip macOS AppleDouble
    local preference.
 2. Port behavior, not style.
 3. Port upstream tests early and never weaken assertions.
-4. Track parity in `plans/parity.md` and `plans/inventory/`.
+4. Track parity in `plans/parity.md` and the `porting` ledger (`plans/inventory/`
+   is the reviewable manifest; `plans/project/` is the ignored SQLite store).
 5. Commit one completed feature at a time.
 
 ## Releasing
@@ -97,39 +98,75 @@ in git". Tagging is additive — publish a new patch instead.
 
 ## Parity tooling
 
-The active cross-language parity skill is
-`${HOME}/.agents/skills/crystal_forge/skills/cross-language-crystal-parity`.
-`make inventory` and `make parity` invoke that skill's current `scripts/`
-through the thin wrappers in this repo's `scripts/` (resolve with
-`scripts/parity_skill_dir.sh`; override with `PARITY_SKILL_DIR`). Never copy a
-parity implementation into this repo: copies drift and silently keep an
-outdated parser backend.
-
-The curated ledger uses `regex` discovery vocabulary (`PORT_PARSER=regex` is
-pinned in every wrapper). Keep that mode for the regular gate until a reviewed
-manifest and ID migration changes it. Before relying on discovery, run:
+The active cross-language parity skill is `porting-parity`
+(`${HOME}/.agents/skills/porting-parity`; override with `PORTING_SKILL_DIR`).
+It owns the ledger, CLI and workflow engine; there is no curated TSV, no
+sidecar metadata and no copied parity library. Install the verified host release
+into the cache and export its path:
 
 ```bash
-PARITY_SKILL_DIR="${HOME}/.agents/skills/crystal_forge/skills/cross-language-crystal-parity"
-"${PARITY_SKILL_DIR}/scripts/verify_skill_install.sh" . go regex
-PORT_PARSER=regex make inventory
+export PORTING_BIN="$(sh "${HOME}/.agents/skills/porting-parity/scripts/resolve.sh")"
+"$PORTING_BIN" capabilities   # needs native_discovery, typed_extraction, sqlite
 ```
 
-Check `PARITY_DISCOVERY_BACKEND` in the gate output and, when manifests are
-regenerated, `backend` in their `.metadata.json` files. A requested parser mode
-or installed Ruby gem does not prove tree-sitter ran; this ledger is `regex`,
-so the reported backend must stay `regex`. Chiasmus binary releases are
-resolved by the installed skill, distinct from its scripts.
+`make inventory` and `make parity` call `"$PORTING_BIN"` (set `PORTING_BIN` to
+skip resolution, or `PORTING_VERSION` to pin a cached release). Never copy
+parity logic into this repo.
 
-Inventory layout:
+Ledger layout:
 
-- `plans/inventory/go_port_inventory.tsv` — curated ledger, edited by hand.
-- `plans/inventory/go_source_parity.tsv`, `go_test_parity.tsv` — discovery
-  output **merged by hand with `ported` / `crystal_refs` columns**. Regenerating
-  them writes `missing` for every row, so diff the new ID set against the
-  current file and port the status columns forward; never overwrite in place.
-- Never run `scripts/generate_go_port_inventory.sh` against the live ledger:
-  it writes a candidate under `temp/` for review.
+- `porting.json` — source/target roots, SQLite store path, planning scope and
+  reconciliation inputs (written by `reconcile --typed`).
+- `plans/parity_rules.yml` — Go→Crystal naming rules.
+- `plans/inventory/go_baseline.json` — committed seed and review export of the
+  SQLite ledger (`schema_version: 1`). Never hand-edit statuses; update the
+  store and export again.
+- `plans/inventory/go_scope.json` — the curated scope of 1,014 tracked Go
+  declarations (954 ported APIs/tests plus 60 documented intentional
+  divergences mapped to `ported` with documentation references and notes). The
+  baseline also discovers 719 declarations outside this scope; they stay
+  `missing` and audit warns that they are outside the configured scope.
+- `plans/generated/parity/go/` — typed source/target declaration snapshots and
+  reconciliation report (`report.json`).
+- `plans/project/` — the live SQLite store (ignored; initialize on a fresh
+  clone, do not commit).
+
+The live store is created once from the committed manifest:
+
+```bash
+mkdir -p temp
+printf '{"version":1,"store":"project","seed":"plans/inventory/go_baseline.json"}\n' > temp/init.json
+"$PORTING_BIN" initialize --config porting.json --request temp/init.json
+```
+
+Gates (the Go ledger tracks test declarations, so pass `--include-tests`):
+
+```bash
+"$PORTING_BIN" inventory --config porting.json
+"$PORTING_BIN" audit --config porting.json --language go --include-tests
+"$PORTING_BIN" reconcile --typed --config porting.json \
+  --source-language go --target-include src --include-tests
+```
+
+`make inventory` runs the audit gate; `make parity` runs inventory, audit and
+reconcile. Record row changes through `"$PORTING_BIN" update --config
+porting.json --request <file>` (ordinary statuses are `missing`, `in_progress`
+and `partial`; `ported` requires `complete` with verification evidence), then
+export the store:
+
+```bash
+"$PORTING_BIN" export --config porting.json \
+  --out plans/inventory/go_baseline.json
+```
+
+The adoption mapping from the retired TSV: Go `func`/`struct`/`const`/`type`
+IDs normalized to canonical `function`/`type`/`constant`/`interface` kinds;
+`intentional_divergence` rows became `ported` with a `documentation` reference
+(`plans/parity.md` or `plans/conformance-assessment.md`) and an `intentional
+divergence:` notes prefix; the undiscoverable function-local example type
+`examples/advanced/splits/main.go::struct::Named` was dropped from the tracked
+scope. Use `"$PORTING_BIN" worklist --config porting.json` to inspect
+reconciliation gaps.
 
 ## Session continuity (read this first)
 
@@ -150,7 +187,8 @@ See [docs/resuming.md](docs/resuming.md) for the full resume checklist.
 - `plans/parity.md` starts with a **Where we are** block (`Current focus`,
   `Next up`, chunk status by area). Keep it accurate after every feature.
 - Work items are feature-sized (roughly one branch/commit). Per-symbol state
-  lives in `plans/inventory/go_port_inventory.tsv`, not in the plan.
+  lives in the `porting` ledger (`plans/inventory/go_baseline.json` export),
+  not in the plan.
 - If `plans/parity.md` grows too large, split it into `plans/<area>.md` files,
   link each from `plans/parity.md`, and mark each split file
   complete/in-progress plus the file being worked on next.
@@ -164,10 +202,10 @@ must be committed as **one** atomic commit before starting the next feature:
 2. upstream tests (or equivalent characterization specs) exist and pass;
 3. gates pass: `make lint`, `make test`, and `make inventory` — plus
    `make check-win32` when the feature touches `{% if flag?(:win32) %}` files;
-4. parity inventory rows for the feature are updated
-   (`plans/inventory/go_port_inventory.tsv`) and `make inventory` passes — it
-   checks every row against the pinned tree *and* that each `crystal_refs` file
-   still exists, which is the half that rots when this repo's own files move;
+4. parity ledger rows for the feature are updated through the `porting` store
+   and exported to `plans/inventory/go_baseline.json`, and `make inventory`
+   passes — it checks scoped rows against the pinned tree and validates every
+   reference path;
 5. `plans/parity.md` status is updated and the **Where we are** block refreshed
    (current focus + next up);
 6. any intentional divergence is documented (in `plans/parity.md` and/or the

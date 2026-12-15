@@ -62,8 +62,8 @@ nothing changed. Built binaries sit next to their sources and are gitignored.
 | `Lint` | Ubuntu | `shards install`, `./bin/ameba src spec` |
 
 The parity gates (`make inventory`, `make parity`) are intentionally **not** in
-CI: they forward to the locally installed `cross-language-crystal-parity`
-skill, which is not part of this repository. Run them locally.
+CI: they need the locally installed `porting-parity` skill and `porting` CLI,
+which are not part of this repository. Run them locally.
 
 `.gitattributes` pins `eol=lf` so the Windows runner's format check sees the
 same bytes as the Unix runners.
@@ -133,27 +133,41 @@ a single run. `parity-examples` needs a Go toolchain and the modules for
 `vendor/ultraviolet/examples` (it is not part of CI, like the inventory gates);
 one example at a time with `crystal run scripts/parity_examples.cr -- <name>`.
 
-## Parity scripts
+## Parity tooling
 
-The gates forward to the installed `cross-language-crystal-parity` skill
-(`${HOME}/.agents/skills/crystal_forge/skills/cross-language-crystal-parity`,
-override with `PARITY_SKILL_DIR`). The wrappers in `scripts/` only supply this
-repo's defaults; the parity logic lives in the skill.
+The parity ledger and gates use the installed `porting-parity` skill
+(`${HOME}/.agents/skills/porting-parity`, override with `PORTING_SKILL_DIR`).
+The skill owns the `porting` CLI, SQLite store and reconciliation engine; this
+repo holds only configuration and the reviewable export.
 
 ```bash
-make inventory    # curated ledger: plans/inventory/go_port_inventory.tsv
-make parity       # inventory + generated source/test parity manifests
+export PORTING_BIN="$(sh "${HOME}/.agents/skills/porting-parity/scripts/resolve.sh")"
+make inventory    # porting audit gate for the curated Go scope
+make parity       # porting inventory + audit + typed reconcile
 
-# Underlying commands, all pinned to PORT_PARSER=regex
-./scripts/check_go_port_inventory.sh . plans/inventory/go_port_inventory.tsv vendor/ultraviolet
-./scripts/check_go_source_parity.sh  . plans/inventory/go_source_parity.tsv  vendor/ultraviolet
-./scripts/check_go_test_parity.sh    . plans/inventory/go_test_parity.tsv    vendor/ultraviolet
-
-# Adversarial signoff (re-derives ledgers and proves the gates can fail)
-./scripts/verify_parity_adversarial.sh . vendor/ultraviolet
+# Underlying commands (the Go ledger tracks tests, so include them)
+"$PORTING_BIN" inventory --config porting.json
+"$PORTING_BIN" audit --config porting.json --language go --include-tests
+"$PORTING_BIN" reconcile --typed --config porting.json \
+  --source-language go --target-include src --include-tests
 ```
 
-Never copy parity scripts into this repo; see the **Parity tooling** section in
+On a fresh clone, initialize the ignored SQLite store from the committed
+manifest (`plans/inventory/go_baseline.json`):
+
+```bash
+printf '{"version":1,"store":"project","seed":"plans/inventory/go_baseline.json"}\n' > temp/init.json
+"$PORTING_BIN" initialize --config porting.json --request temp/init.json
+```
+
+After updating rows in the store, export the review manifest:
+
+```bash
+"$PORTING_BIN" export --config porting.json \
+  --out plans/inventory/go_baseline.json
+```
+
+Never copy parity logic into this repo; see the **Parity tooling** section in
 `AGENTS.md`.
 
 See `plans/parity.md` for current counts and known upstream-limited gaps.

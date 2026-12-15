@@ -19,7 +19,8 @@
    ```
 
 5. Update `plans/parity.md` (including the **Where we are** block) and any
-   affected inventory rows.
+   affected rows in the `porting` store; export
+   `plans/inventory/go_baseline.json` after changes.
 
 6. Commit atomically using the `port: ...` format described in `AGENTS.md`.
 

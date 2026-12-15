@@ -108,16 +108,15 @@ on the oldest supported compiler.
 
 ## Parity verification
 
-The manifest scripts compare source and test inventories against the vendored
-Go tree:
+The `porting` CLI audits the curated Go ledger and reconciles typed Go/Crystal
+declarations against the vendored tree:
 
 ```bash
-make parity   # inventory + source + test parity gates
+make parity   # porting inventory + audit + typed reconcile
 ```
 
-They forward to the installed `cross-language-crystal-parity` skill (`regex`
-parser mode) through the wrappers in `scripts/`; see `AGENTS.md` for the
-**Parity tooling** rules.
+It uses the installed `porting-parity` skill and `porting` CLI; see `AGENTS.md`
+for the **Parity tooling** rules and store initialization steps.
 
 The current status and remaining upstream-limited gaps are tracked in
 `plans/parity.md`.

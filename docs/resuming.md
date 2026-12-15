@@ -10,15 +10,13 @@ back to a known-good state.
   notes or gotchas, plus the last commit and current gate results. Do not
   re-derive state from git history.
 
-- `plans/inventory/go_port_inventory.tsv` — the per-symbol ledger for the
-  `6b8d4ba` baseline (status + `crystal_refs`). Run `make inventory` before
-  trusting it: it fails on a stale row and on a `crystal_refs` file that no
-  longer exists. Use it to see what is left inside the current chunk:
-
-  ```bash
-  tail -n +2 plans/inventory/go_port_inventory.tsv \
-    | cut -f3 | sort | uniq -c
-  ```
+- `plans/inventory/go_baseline.json` — the committed review export of the
+  `porting` SQLite ledger (the live store is `plans/project/`, ignored). The
+  curated planning scope is `plans/inventory/go_scope.json`. On a fresh clone
+  initialize the store from the manifest, then run `make inventory` before
+  trusting it: it fails on a stale scoped row and on a missing reference path.
+  Use `"$PORTING_BIN" worklist --config porting.json` to see reconciliation
+  gaps inside the current chunk.
 
 ## 2. Confirm the working tree
 
@@ -44,9 +42,9 @@ poll readers, and `make check-examples` when the public API changes — examples
 are not in the suite, so only that target notices when they stop compiling. CI
 runs the same suite on ubuntu, macOS and Windows.
 
-All of these must pass before changing anything. `make inventory` forwards to
-the installed parity skill; confirm its reported `PARITY_DISCOVERY_BACKEND=regex`
-matches the ledger policy in `AGENTS.md`. The parity gates do not run in CI.
+All of these must pass before changing anything. `make inventory` runs the
+`porting` audit gate from the installed `porting-parity` skill. The parity
+gates do not run in CI.
 
 ## 4. Pick the next feature
 
