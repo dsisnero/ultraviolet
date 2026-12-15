@@ -6,15 +6,34 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
 
 ## Where we are
 
+### Resume here
+
 - **Active plan:** none — [Vendor refresh `8ecbcf0` → `39a2990`](commit_39a2990.md)
   is complete. The vendor tree and Crystal behavior both track `39a2990`.
-- **Current focus:** ready to cut the next patch release (`v1.1.14`) when
-  requested, following `AGENTS.md#releasing`.
+- **Current focus:** ready to land the branch and cut the next patch release
+  (`v1.1.14`) when requested, following `AGENTS.md#releasing`.
 - **Next up (priority order):**
-  1. If releasing: bump `shard.yml`/`CHANGELOG.md`, tag `v1.1.14`, and run
-     `make update_dependents` plus the consumer install check.
-  2. Watch upstream for the next commit range and refresh
-     `vendor/ultraviolet/` with a new `plans/commit_<sha>.md`.
+  1. **Push/land the work.** Working tree is clean on branch
+     `fix/image-encoding-iterm-predicate` at `b58e9be`, 7 commits ahead of its
+     tracked origin branch. That branch carries `v1.1.13` (`9344f6f`), the
+     porting-ledger adoption (`4551726`), and the full `39a2990` refresh
+     (`096676d`, `2c1e81a`, `f69d41c`, `83eeee5`, `0069213`, `b58e9be`).
+     Local `main` is still at `v1.1.12` (`0477d8e`). The last push attempt from
+     this environment failed before networking with
+     `No user exists for uid 501` (SSH cannot resolve the local user); from a
+     working shell, push the branch and land it on `main` as appropriate.
+  2. **Release `v1.1.14`** (after the branch is pushed): run
+     `make format-check && make lint && make test && make parity`, bump
+     `shard.yml` and add the `CHANGELOG.md` section, commit
+     `chore(release): v1.1.14`, tag it, push with `--follow-tags`, then run
+     `make update_dependents` and the consumer install check.
+  3. **Next upstream refresh:** watch `charmbracelet/ultraviolet` for commits
+     after `39a2990`, refresh `vendor/ultraviolet/`, and add
+     `plans/commit_<sha>.md`.
+- **Tooling note:** if the `porting-parity` resolver cannot reach GitHub, use
+  the cached binary directly:
+  `export PORTING_BIN="$HOME/.cache/porting/v0.1.1/darwin-aarch64/porting"`.
+
 - **Vendored snapshot:** `39a2990` (2026-12-04,
   `feat(styled): report whether a line draws the same on its own (#246)`),
   ported in full. Previous ported behavior: `8ecbcf0` (2026-11-19).
@@ -32,7 +51,7 @@ The Go source is vendored at `vendor/ultraviolet/` (commit `39a2990`).
 - **Last code feature commit:** `0069213`
   (`port: add Ultraviolet.independent_line for styled line reuse`); prior
   feature commits are `83eeee5` (`painted`), `f69d41c` (drift rows), and
-  `2c1e81a` (cell content ownership).
+  `2c1e81a` (cell content ownership). Closeout commit: `b58e9be`.
 - **Examples:** every file under `vendor/ultraviolet/examples/` has a
   counterpart in `examples/`; `make check-examples` and
   `make snapshot-examples` pass (12 goldens; `layout`, `splits`, and `widths`
